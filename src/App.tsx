@@ -11,6 +11,8 @@ import InstructorCourseEditor from "./components/InstructorCourseEditor";
 import InstructorDashboardPage from "./components/InstructorDashboardPage";
 import InstructorLiveCreate from "./components/InstructorLiveCreate";
 import InstructorOnboardingPage from "./components/InstructorOnboardingPage";
+import Footer from "./components/SiteFooter";
+import StayConnected from "./components/StayConnected";
 import MessagesPage from "./components/MessagesPage";
 import TeachPage from "./components/TeachPage";
 import MyLearningPage from "./components/MyLearningPage";
@@ -295,8 +297,8 @@ function Newsletter() {
           Subscribe
         </button>
       </div>
-      {status === "error" && <p className={`text-sm text-red-300 ${fontRegular}`}>Please enter a valid email address.</p>}
-      {status === "done" && <p className={`text-sm text-green-300 ${fontRegular}`}>Thanks! You're on the list. ✓</p>}
+      {status === "error" && <p className={`text-sm text-red-800 ${fontRegular}`}>Please enter a valid email address.</p>}
+      {status === "done" && <p className={`text-sm text-slate-900 ${fontRegular}`}>Thanks! You're on the list. ✓</p>}
     </form>
   );
 }
@@ -440,89 +442,9 @@ function Site() {
 // Signed-in users get no footer; these task pages never show one, even when signed out.
 const personalPages: string[] = ["components", "account", "messages", "purchase-history", "refund", "my-learning"];
 
-function SiteFooter() {
-  const { setOverlay } = useApp();
+function FooterPayments() {
   return (
-    <div className="bg-slate-900 content-stretch flex flex-col gap-16 xl:gap-25 items-center pt-16 xl:pt-25 relative shrink-0 w-full">
-      <div className="content-stretch flex flex-col lg:flex-row gap-12 lg:gap-0 items-start relative shrink-0 w-full max-w-320 px-4 md:px-8 xl:px-0">
-        <div className="content-stretch flex flex-col gap-5 items-start relative shrink-0 w-full lg:w-116.75">
-          <div className="h-9 relative shrink-0 w-33.5">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame2} />
-          </div>
-          <div className="content-stretch flex flex-col gap-10 items-start relative shrink-0 w-full">
-            <div className="content-stretch flex items-start p-1 relative shrink-0 w-full">
-              <p className="wrap-break-word font-inter-regular font-normal leading-5.5 not-italic relative shrink-0 text-slate-200 text-sm w-full max-w-88.5">
-                Founded to Innovate: Thkee transforms e-learning with personalized paths and interactive content, aiming to make quality education accessible worldwide.
-              </p>
-            </div>
-            <FooterLanguage />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 w-full lg:w-auto lg:flex lg:grow shrink-0 basis-0 lg:gap-25 items-start min-w-px relative">
-          <div className="wrap-break-word content-stretch flex grow shrink-0 basis-0 flex-col gap-6 items-start min-w-px relative">
-            <p className="font-instrument-medium font-medium leading-8 relative shrink-0 text-slate-200 text-xl w-full" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Company
-            </p>
-            <div className="content-stretch flex flex-col font-inter-regular font-normal gap-4 items-start leading-5.5 not-italic relative shrink-0 text-sm text-slate-200 w-full whitespace-nowrap">
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "info", page: "About us" })}>
-                {"About us"}
-              </button>
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "info", page: "Our Vision" })}>
-                {"Our Vision"}
-              </button>
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "info", page: "Career" })}>
-                {"Career"}
-              </button>
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "info", page: "Company" })}>
-                {"Company"}
-              </button>
-            </div>
-          </div>
-          <div className="wrap-break-word content-stretch flex grow shrink-0 basis-0 flex-col gap-6 items-start min-w-px relative text-slate-200">
-            <p className="font-instrument-medium font-medium leading-8 relative shrink-0 text-xl w-full" style={{ fontVariationSettings: '"wdth" 100' }}>
-              Services
-            </p>
-            <div className="content-stretch flex flex-col font-inter-regular font-normal gap-4 items-start leading-5.5 not-italic relative shrink-0 text-sm w-full whitespace-nowrap">
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => scrollToId("faq")}>
-                {"Help & support"}
-              </button>
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "instructor" })}>
-                {"Teach on Thkee"}
-              </button>
-              <button type="button" className="relative shrink-0 text-left transition-colors hover:text-secondary-600" onClick={() => setOverlay({ type: "info", page: "Blog" })}>
-                {"Blog"}
-              </button>
-            </div>
-          </div>
-          <div className="content-stretch flex flex-col gap-12 items-start relative shrink-0 col-span-2 sm:col-span-1 w-full lg:w-69.75">
-            <div className="content-stretch flex flex-col gap-6 items-start relative shrink-0">
-              <p className="wrap-break-word font-instrument-medium font-medium leading-8 relative shrink-0 text-slate-200 text-xl w-57.5" style={{ fontVariationSettings: '"wdth" 100' }}>
-                Follow us on
-              </p>
-              <div className="content-stretch flex gap-3.5 items-center relative shrink-0">
-                <a href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Thkee on Facebook" className="relative shrink-0 size-6 transition-opacity hover:opacity-70">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame3} />
-                </a>
-                <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="Thkee on X" className="relative shrink-0 size-6 transition-opacity hover:opacity-70">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame4} />
-                </a>
-                <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" aria-label="Thkee on LinkedIn" className="relative shrink-0 size-6 transition-opacity hover:opacity-70">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame5} />
-                </a>
-                <a href="https://www.youtube.com" target="_blank" rel="noreferrer" aria-label="Thkee on YouTube" className="relative shrink-0 size-6 transition-opacity hover:opacity-70">
-                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame6} />
-                </a>
-              </div>
-            </div>
-            <div className="h-24 relative shrink-0 w-63">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgLogoFooterAr1} />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="border-slate-800 border-solid border-t content-stretch flex flex-col items-center justify-center py-4 relative shrink-0 w-full">
-        <div className="content-stretch flex flex-col md:flex-row gap-4 items-center justify-between relative shrink-0 w-full max-w-320 px-4 md:px-8 xl:px-0">
-          <div className="content-stretch flex gap-1.25 items-start relative shrink-0">
+    <div className="content-stretch flex gap-1.25 items-start relative shrink-0">
             <div className="bg-mada content-stretch flex h-7 items-center justify-center px-1.5 py-1.5 relative rounded-xs shrink-0 w-10.75">
               <div className="h-3.25 relative shrink-0 w-7.25">
                 <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame7} />
@@ -575,36 +497,12 @@ function SiteFooter() {
               </div>
             </div>
           </div>
-          <div className="grid-cols-content grid-rows-content inline-grid leading-0 place-items-start relative shrink-0">
-            <div className="wrap-break-word col-1 content-stretch flex gap-1 items-center leading-4.5 ml-0 mt-0 not-italic relative row-1 text-slate-500 text-xs whitespace-nowrap">
-              <p className="font-inter-medium font-medium relative shrink-0 uppercase">
-                Copyright
-              </p>
-              <p className="font-inter-regular font-normal relative shrink-0">
-                ©
-              </p>
-              <p className="font-inter-medium font-medium relative shrink-0 uppercase">
-                2025 Thkee. All rights reserved.
-              </p>
-            </div>
-          </div>
-          <div className="content-stretch flex gap-2 items-center relative shrink-0">
-            <button type="button" onClick={() => setOverlay({ type: "info", page: "Terms of Service" })} className="decoration-skip-ink-none underline-from-font wrap-break-word decoration-from-font decoration-solid font-inter-medium font-medium leading-4.5 not-italic relative shrink-0 text-slate-300 text-xs underline whitespace-nowrap transition-colors hover:text-white">
-              Terms of Service
-            </button>
-            <div className="bg-slate-300 h-3.5 relative shrink-0 w-px" />
-            <button type="button" onClick={() => setOverlay({ type: "info", page: "Privacy Policy" })} className="decoration-skip-ink-none underline-from-font wrap-break-word decoration-from-font decoration-solid font-inter-medium font-medium leading-4.5 not-italic relative shrink-0 text-slate-300 text-xs underline whitespace-nowrap transition-colors hover:text-white">
-              Privacy Policy
-            </button>
-            <div className="bg-slate-300 h-3.5 relative shrink-0 w-px" />
-            <button type="button" onClick={() => scrollToId("faq")} className="decoration-skip-ink-none underline-from-font wrap-break-word decoration-from-font decoration-solid font-inter-medium font-medium leading-4.5 not-italic relative shrink-0 text-slate-300 text-xs underline whitespace-nowrap transition-colors hover:text-white">
-              FAQ
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   );
+}
+
+function SiteFooter() {
+  const { setOverlay } = useApp();
+  return <Footer language={<FooterLanguage />} payments={<FooterPayments />} onInfo={(page) => setOverlay({ type: "info", page })} onTeach={() => setOverlay({ type: "instructor" })} onFaq={() => scrollToId("faq")} />;
 }
 
 function LandingPage() {
@@ -1114,52 +1012,7 @@ function LandingPage() {
           </div>
         </div>
       </div>
-      <div className="bg-gradient-to-b content-stretch flex flex-col from-ai-950 xl:h-106.5 items-start relative shrink-0 to-slate-900 to-55% w-full">
-        <div className="xl:grow shrink-0 basis-0 min-h-px overflow-clip relative w-full px-4 py-20 xl:p-0">
-          <Parallax speed={-0.3} className="pointer-events-none absolute inset-0">
-            <div className="absolute left-319.75 size-17 top-89.5">
-              <div className="absolute" style={{ inset: "-425.15%" }}>
-                <img alt="" className="block max-w-none size-full" src={imgEllipse1899} />
-              </div>
-            </div>
-          </Parallax>
-          <div className="absolute bottom-1 h-44.25 left-0 w-441">
-            <div className="absolute" style={{ inset: "-0.21% -0.16% -0.25% -0.16%" }}>
-              <img alt="" className="block max-w-none size-full" src={imgVector6} />
-            </div>
-          </div>
-          <Parallax speed={0.3} className="pointer-events-none absolute inset-0">
-            <div className="absolute left-37.75 size-17 top-68">
-              <div className="absolute" style={{ inset: "-425.15%" }}>
-                <img alt="" className="block max-w-none size-full" src={imgEllipse1898} />
-              </div>
-            </div>
-          </Parallax>
-          <div className="relative z-10 mx-auto content-stretch flex flex-col items-start w-full max-w-160.5 xl:absolute xl:left-1/2 xl:top-1/2 xl:-mt-0.5 xl:-translate-x-1/2 xl:-translate-y-1/2">
-            <div className="content-stretch flex flex-col gap-10 items-center relative shrink-0 w-full">
-              <div className="wrap-break-word content-stretch flex flex-col gap-2 items-center relative shrink-0 text-center w-full">
-                <p className="font-instrument-bold font-bold leading-normal relative shrink-0 text-32 md:text-40 xl:text-5xl text-white tracking-tight w-full" style={{ fontVariationSettings: '"wdth" 100' }}>
-                  Stay Connected via Thkee
-                </p>
-                <div className="flex flex-col font-inter-regular font-normal justify-center leading-0 not-italic relative shrink-0 text-slate-300 text-sm w-full">
-                  <p className="leading-5.5">Join us on social media, get in touch with us for support.</p>
-                </div>
-              </div>
-              <div className="content-stretch flex flex-col gap-3 items-center relative shrink-0 w-full">
-                <Newsletter />
-                <div className="content-stretch flex gap-2.5 items-center justify-center relative shrink-0">
-                  <div className="relative shrink-0 size-6">
-                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgAgreement02} />
-                  </div>
-                  <div className="wrap-break-word flex flex-col font-inter-regular font-normal justify-center leading-0 not-italic relative shrink-0 text-slate-25 text-sm text-right whitespace-nowrap">
-                    <p className="leading-6">We protect your privacy</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StayConnected form={<Newsletter />} />
     </div>
   );
 }

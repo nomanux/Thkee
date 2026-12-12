@@ -8,3 +8,6 @@ dist/
 # Server secrets
 server/api/config.php
 server/data/
+
+# Local preview screenshots
+Claude outputs/
