@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Experts from "./components/Experts";
+import Faq from "./components/Faq";
 import AuthPage from "./components/AuthPage";
 import CartPage from "./components/CartPage";
 import CheckoutPage from "./components/CheckoutPage";
@@ -20,17 +21,19 @@ import ComponentsPage from "./components/ComponentsPage";
 import NotFoundPage from "./components/NotFoundPage";
 import CourseDetailsPage from "./components/CourseDetailsPage";
 import HowItWorks from "./components/HowItWorks";
+import LiveStudio from "./components/LiveStudio";
+import StartLearning from "./components/StartLearning";
+import Testimonials from "./components/Testimonials";
+import ThkeeOrbit from "./components/ThkeeOrbit";
 import Navbar from "./components/Navbar";
 import Overlays from "./components/Overlays";
 import Parallax from "./components/Parallax";
 import PopularCourses from "./components/PopularCourses";
 import StartingSoon from "./components/StartingSoon";
-import { faqs } from "./data";
 import { fontHeading, fontRegular, fontSemi } from "./fonts";
 import { AppProvider, scrollToId, useApp } from "./store";
 
 const assetPathPrefix = "/assets";
-const imgFrame40215 = `${assetPathPrefix}/503a2.svg`;
 const imgFrame1618874388 = `${assetPathPrefix}/9f67c.png`;
 const imgPaper = `${assetPathPrefix}/a0b77.png`;
 const imgWeb032 = `${assetPathPrefix}/6f650.png`;
@@ -64,33 +67,11 @@ const imgTime02 = `${assetPathPrefix}/f70af.svg`;
 const imgComputerVideoCall = `${assetPathPrefix}/3771d.svg`;
 const imgArtificialIntelligence04 = `${assetPathPrefix}/eb5bb.svg`;
 const imgTimeManagement = `${assetPathPrefix}/2a09a.svg`;
-const imgEllipse21583 = `${assetPathPrefix}/d376b.svg`;
-const imgEllipse21584 = `${assetPathPrefix}/49f17.svg`;
-const imgElements1 = `${assetPathPrefix}/e72ab.svg`;
-const imgHeroiconsOutlineVideoCamera = `${assetPathPrefix}/c6ab5.svg`;
-const imgElements2 = `${assetPathPrefix}/c32fd.svg`;
-const imgFrame1618874422 = `${assetPathPrefix}/ab294.svg`;
-const imgHeroiconsMiniArrowRight1 = `${assetPathPrefix}/9bfe0.svg`;
-const imgHeroiconsSolidArrowUpRight = `${assetPathPrefix}/222e8.svg`;
-const imgEllipse12 = `${assetPathPrefix}/6a6fb.svg`;
-const imgEllipse14 = `${assetPathPrefix}/c9d6e.svg`;
-const imgEllipse15 = `${assetPathPrefix}/c2e01.svg`;
-const imgEllipse13 = `${assetPathPrefix}/46a4c.svg`;
 const imgGroup2 = `${assetPathPrefix}/08e80.svg`;
 const imgGroup3 = `${assetPathPrefix}/2cc84.svg`;
 const imgGroup4 = `${assetPathPrefix}/b52d3.svg`;
-const imgEllipse1914 = `${assetPathPrefix}/6716e.svg`;
-const imgVector4 = `${assetPathPrefix}/99c30.svg`;
-const imgEllipse1915 = `${assetPathPrefix}/734ce.svg`;
-const imgVector5 = `${assetPathPrefix}/0cac7.svg`;
-const imgEllipse1916 = `${assetPathPrefix}/47a9c.svg`;
-const imgEllipse1918 = `${assetPathPrefix}/1927b.svg`;
-const imgEllipse1919 = `${assetPathPrefix}/35954.svg`;
-const imgIcon = `${assetPathPrefix}/f5510.svg`;
 const imgGroup5 = `${assetPathPrefix}/06794.svg`;
 const imgGroup6 = `${assetPathPrefix}/c5328.svg`;
-const imgMinusSign = `${assetPathPrefix}/f41dc.svg`;
-const imgAdd01 = `${assetPathPrefix}/d8aa2.svg`;
 const imgGroup7 = `${assetPathPrefix}/73fde.svg`;
 const imgGroup8 = `${assetPathPrefix}/53681.svg`;
 const img687Cd80C0F17D680A102A7B5Key20Feature20Icon202Svg = `${assetPathPrefix}/7e7f0.svg`;
@@ -117,21 +98,6 @@ const imgG4158 = `${assetPathPrefix}/ccc3d.svg`;
 const imgGroup7368 = `${assetPathPrefix}/feeeb.svg`;
 const imgGroup14 = `${assetPathPrefix}/0b939.svg`;
 
-type StarProps = {
-  className?: string;
-  type?: "Five";
-};
-
-function Star({ className, type = "Five" }: StarProps) {
-  return (
-    <div className={className || "content-stretch flex flex-col items-start relative"}>
-      <div className="h-4 relative shrink-0 w-25">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame40215} />
-      </div>
-    </div>
-  );
-}
-
 type BackgroundMaskProps = {
   className?: string;
   direction?: "Radial center";
@@ -140,17 +106,6 @@ type BackgroundMaskProps = {
 function BackgroundMask({ className, direction = "Radial center" }: BackgroundMaskProps) {
   return <div className={className || "overflow-clip relative size-160"} style={{ backgroundImage: "url(\"data:image/svg+xml;utf8,<svg viewBox='0 0 640 640' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='1'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.0000033646 32 -32 -0.0000052573 320 320)'><stop stop-color='rgba(0,0,0,1)' offset='0'/><stop stop-color='rgba(0,0,0,0)' offset='1'/></radialGradient></defs></svg>\")" }} />;
 }
-
-const testimonialCardWidth = 431;
-
-const testimonials = [
-  { name: "Jessica Smith", initials: "JS", color: "#0f5242", role: "Senior Developer · 800 learners", quote: "Thkee revolutionized my education! Engaging live classes, knowledgeable teachers, and interactive sessions simplified tough subjects. I strongly endorse this service!" },
-  { name: "Thomas Greene", initials: "TG", color: "#906e24", role: "Graphic Designer · 1,600 learners", quote: "Thkee elevated my studies! The engaging live lessons, skilled educators, and interactive discussions made learning complex topics a breeze. Highly suggest it!" },
-  { name: "Ava Lee", initials: "AL", color: "#00b388", role: "Content Strategist · 950 learners", quote: "Thkee enhanced my learning experience! The dynamic live sessions, expert tutors, and interactive format clarified difficult concepts. I highly recommend it!" },
-  { name: "Omar Al-Harbi", initials: "OH", color: "#39aeeb", role: "Data Analyst · 1,200 learners", quote: "The personalized learning path told me exactly what to study next. I finished my AI certification in half the time I expected and felt supported throughout." },
-  { name: "Layla Hassan", initials: "LH", color: "#ef4444", role: "Product Manager · 640 learners", quote: "Short, bite-sized classes fit around my work schedule perfectly. The live Q&A sessions with instructors made every concept stick." },
-  { name: "Daniel Okafor", initials: "DO", color: "#f59e0c", role: "Instructor · 2,100 learners", quote: "As an instructor, the live studio tools are fantastic. Polls, whiteboards, and automatic recordings let me focus on teaching instead of logistics." },
-];
 
 const personalizedItems = [
   {
@@ -305,54 +260,6 @@ function ScrollProgress() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-110 h-0.75">
       <div ref={ref} className="h-full origin-left scale-x-0 bg-gradient-to-r from-emerald-500 via-sky-400 to-secondary-500 shadow-xs" />
-    </div>
-  );
-}
-
-function Faq() {
-  const [audience, setAudience] = useState<"Student" | "Instructor">("Student");
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const items = faqs[audience];
-
-  return (
-    <div className="content-stretch flex flex-col gap-10 items-center relative shrink-0 w-full px-4 md:px-8">
-      <div className="bg-slate-150 flex gap-2 p-1.5 rounded-full" role="tablist" aria-label="FAQ audience">
-        {(["Instructor", "Student"] as const).map((a) => (
-          <button
-            key={a}
-            type="button"
-            role="tab"
-            aria-selected={audience === a}
-            onClick={() => {
-              setAudience(a);
-              setOpenIndex(0);
-            }}
-            className={`px-6 sm:px-8 py-2 rounded-full text-lg leading-7 transition-colors ${audience === a ? `bg-slate-700 text-white font-inter-medium font-medium` : `text-slate-700 hover:bg-white ${fontRegular}`}`}
-          >
-            {a}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-col gap-2 w-full max-w-215">
-        {items.map((item, i) => {
-          const open = openIndex === i;
-          return (
-            <div key={item.q} className={`rounded-2xl border transition-colors ${open ? "bg-slate-25 border-slate-300" : "border-transparent hover:bg-slate-25"}`}>
-              <button type="button" aria-expanded={open} onClick={() => setOpenIndex(open ? null : i)} className="flex w-full items-center gap-6 px-5 md:px-8 py-5 md:py-6 text-left">
-                <span className={`flex-1 text-slate-800 text-lg md:text-xl leading-7 md:leading-8 ${fontHeading}`} style={{ fontVariationSettings: '"wdth" 100' }}>
-                  {item.q}
-                </span>
-                <img alt="" className="size-7 md:size-8 shrink-0" src={open ? imgMinusSign : imgAdd01} />
-              </button>
-              <div className={`grid transition-all duration-300 ${open ? "grid-rows-expanded" : "grid-rows-collapsed"}`}>
-                <div className="overflow-hidden">
-                  <p className={`px-5 md:px-8 pb-6 md:pb-8 text-slate-800 text-sm leading-5.5 ${fontRegular}`}>{item.a}</p>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -702,25 +609,6 @@ function SiteFooter() {
 
 function LandingPage() {
   const { setOverlay, user, openAuth } = useApp();
-  const [slide, setSlide] = useState(0);
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [slider, setSlider] = useState({ step: testimonialCardWidth + 24, perView: 3 });
-
-  useEffect(() => {
-    const measure = () => {
-      const viewport = sliderRef.current;
-      const card = viewport?.firstElementChild?.firstElementChild as HTMLElement | null;
-      if (!viewport || !card) return;
-      const step = card.offsetWidth + 24;
-      setSlider({ step, perView: Math.max(1, Math.floor((viewport.clientWidth + 24) / step)) });
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-
-  const testimonialStops = testimonials.length - slider.perView + 1;
-  const currentSlide = Math.min(slide, testimonialStops - 1);
 
   return (
     <div className="bg-white content-stretch flex flex-col items-center justify-center relative w-full overflow-x-clip">
@@ -1016,311 +904,10 @@ function LandingPage() {
       </div>
       <PersonalizedLearning />
       <HowItWorks />
-      <div className="bg-slate-25 content-stretch flex flex-col gap-15 items-center justify-center px-4 md:px-8 py-16 xl:py-24 relative shrink-0 w-full">
-        <div className="absolute bg-mist-600 blur-3xl h-104 left-1/2 -translate-x-1/2 opacity-4 top-31 w-full max-w-346.25" />
-        <div className="content-stretch flex flex-col xl:flex-row gap-10 xl:gap-15 items-center relative shrink-0 w-full max-w-330">
-          <Parallax speed={-0.05} className="w-full max-w-168.25 shrink-0">
-            <div className="bg-white content-stretch flex flex-col items-start overflow-clip relative rounded-2xl md:rounded-3xl w-full">
-              <div className="bg-slate-900 border border-slate-25/13 border-solid content-stretch flex gap-4 justify-between items-center px-4 sm:px-6.25 py-4.25 relative shrink-0 w-full">
-                <div className="content-stretch flex grow shrink-0 basis-0 gap-2.75 items-center min-w-px relative">
-                  <div className="content-stretch flex gap-2.5 sm:gap-4.25 items-center relative min-w-0 sm:shrink-0">
-                    <div className="relative shrink-0 size-3">
-                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse21583} />
-                    </div>
-                    <p className="font-inter-semibold font-semibold leading-6 not-italic relative min-w-0 truncate sm:shrink-0 text-sm sm:text-base text-white whitespace-nowrap">
-                      Color Theory 101 - Live
-                    </p>
-                  </div>
-                  <div className="content-stretch hidden sm:flex gap-2.75 items-center relative shrink-0">
-                    <div className="relative shrink-0 size-1">
-                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse21584} />
-                    </div>
-                    <p className="wrap-break-word font-inter-medium font-medium leading-6 not-italic relative shrink-0 text-sm text-slate-25/56 text-center whitespace-nowrap">
-                      42 Learners
-                    </p>
-                  </div>
-                </div>
-                <div className="content-stretch flex gap-1.5 items-center relative shrink-0">
-                  <div className="bg-gray-800 content-stretch flex items-center overflow-clip p-2 relative rounded-md shrink-0">
-                    <div className="relative shrink-0 size-4">
-                      <div className="absolute" style={{ inset: "8.33% 16.67%" }}>
-                        <div className="absolute" style={{ inset: "-3.75% -4.69%" }}>
-                          <img alt="" className="block max-w-none size-full" src={imgElements1} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-gray-800 content-stretch flex items-center overflow-clip p-2 relative rounded-md shrink-0">
-                    <div className="relative shrink-0 size-4">
-                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgHeroiconsOutlineVideoCamera} />
-                    </div>
-                  </div>
-                  <div className="bg-gray-800 content-stretch flex items-center overflow-clip p-2 relative rounded-md shrink-0">
-                    <div className="relative shrink-0 size-4">
-                      <div className="absolute" style={{ inset: "8.33% 12.5%" }}>
-                        <div className="absolute" style={{ inset: "-3.75% -4.17%" }}>
-                          <img alt="" className="block max-w-none size-full" src={imgElements2} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="content-stretch flex items-start relative shrink-0 w-full">
-                <div className="bg-gradient-to-b content-stretch flex grow shrink-0 basis-0 flex-col from-teal-950 from-56% gap-2.75 h-80 sm:h-101.75 items-center justify-center min-w-px p-4 relative to-slate-900">
-                  <div className="absolute bottom-6 content-stretch flex gap-2 items-center left-4 sm:left-8">
-                    <div className="bg-primary-700 border border-slate-25/50 border-solid content-stretch flex items-center justify-center p-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        MK
-                      </p>
-                    </div>
-                    <div className="bg-sky-400 border border-slate-25/50 border-solid content-stretch flex items-center justify-center p-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        MK
-                      </p>
-                    </div>
-                    <div className="bg-emerald-500 border border-slate-25/50 border-solid content-stretch flex items-center justify-center p-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        MK
-                      </p>
-                    </div>
-                    <div className="bg-red-500 border border-slate-25/50 border-solid content-stretch flex items-center justify-center p-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        MK
-                      </p>
-                    </div>
-                    <div className="bg-secondary-600 border border-slate-25/50 border-solid content-stretch flex items-center justify-center p-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        MK
-                      </p>
-                    </div>
-                    <div className="bg-gray-800 border border-slate-25/13 border-solid content-stretch flex items-center justify-center px-1.5 py-2.5 relative rounded-xl shrink-0 size-10">
-                      <p className="wrap-break-word font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">
-                        38+
-                      </p>
-                    </div>
-                  </div>
-                  <div className="absolute h-24.75 left-1/2 -translate-x-1/2 w-54.5" style={{ top: "25.7%" }}>
-                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame1618874422} />
-                  </div>
-                </div>
-                <div className="bg-slate-900 content-stretch hidden md:flex flex-col gap-2.75 h-101.75 items-start p-4 relative shrink-0 w-69.75">
-                  <p className="wrap-break-word font-inter-semibold font-semibold leading-5 min-w-full not-italic relative shrink-0 text-base text-white w-min">
-                    Chat
-                  </p>
-                  <div className="wrap-break-word bg-gray-800 content-stretch flex flex-col items-start not-italic px-4 py-2 relative rounded-xl shrink-0 w-51.25">
-                    <p className="font-inter-semibold font-semibold leading-4.5 relative shrink-0 text-slate-500 text-xs w-38">
-                      Aman
-                    </p>
-                    <p className="font-inter-regular font-normal leading-5 min-w-full relative shrink-0 text-slate-150 text-sm w-min">{`Can you please repeat the topic again ? `}</p>
-                  </div>
-                  <div className="wrap-break-word bg-gray-800 content-stretch flex flex-col items-start not-italic px-4 py-2 relative rounded-xl shrink-0 w-51.25">
-                    <p className="font-inter-semibold font-semibold leading-4.5 relative shrink-0 text-slate-500 text-xs w-38">
-                      Junko
-                    </p>
-                    <p className="font-inter-regular font-normal leading-5 min-w-full relative shrink-0 text-slate-150 text-sm w-min">
-                      Yes, it will be better
-                    </p>
-                  </div>
-                  <div className="wrap-break-word bg-gray-800 content-stretch flex flex-col items-start not-italic px-4 py-2 relative rounded-xl shrink-0 w-51.25">
-                    <p className="font-inter-semibold font-semibold leading-4.5 relative shrink-0 text-slate-500 text-xs w-38">
-                      Sofia
-                    </p>
-                    <p className="font-inter-regular font-normal leading-5 min-w-full relative shrink-0 text-slate-150 text-sm w-min">
-                      Can we get the recording after the class?
-                    </p>
-                  </div>
-                  <div className="content-stretch flex flex-col items-end justify-center relative shrink-0 w-full">
-                    <div className="bg-gradient-to-r content-stretch flex flex-col from-primary-700 items-start px-4 py-2 relative rounded-xl shrink-0 to-teal-700 w-51.25">
-                      <p className="wrap-break-word font-inter-regular font-normal leading-5 not-italic relative shrink-0 text-slate-150 text-sm w-full">
-                        Recording goes out tonight :)
-                      </p>
-                    </div>
-                  </div>
-                  <div className="bg-gray-800 content-stretch flex flex-col items-start px-4 py-2 relative rounded-xl shrink-0 w-full">
-                    <p className="wrap-break-word font-inter-regular font-normal leading-5 not-italic relative shrink-0 text-slate-500 text-sm whitespace-nowrap">
-                      Send a message....
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Parallax>
-          <div className="content-stretch flex grow shrink-0 basis-0 flex-col gap-8 items-start min-w-px relative">
-            <div className="wrap-break-word content-stretch flex flex-col gap-4 items-start leading-0 relative shrink-0 w-full">
-              <div className="font-instrument-bold font-bold relative shrink-0 text-slate-900 text-32 md:text-40 xl:text-5xl xl:text-center tracking-tight xl:whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
-                <p className="leading-normal mb-0">Feels like the room.</p>
-                <p className="leading-normal">Works like the web.</p>
-              </div>
-              <div className="flex flex-col font-inter-regular font-normal justify-center min-w-full not-italic relative shrink-0 text-slate-800 text-sm w-min">
-                <p className="leading-5.5">{`A purpose-built live studio for teachers — not a generic meeting tool. Everything you need to run an engaging class, nothing you don't.`}</p>
-              </div>
-            </div>
-            <div className="wrap-break-word gap-x-4 gap-y-4 grid grid-cols-1 sm:grid-cols-2 not-italic relative shrink-0 w-full">
-              <div className="bg-white border border-slate-200 border-solid content-stretch flex flex-col gap-2 items-start justify-self-stretch p-4 relative rounded-2xl self-stretch shrink-0">
-                <p className="font-inter-semibold font-semibold leading-5 relative shrink-0 text-slate-800 text-base whitespace-nowrap">
-                  HD video + low-latency chat
-                </p>
-                <p className="font-inter-regular font-normal leading-6 min-w-full relative shrink-0 text-slate-500 text-sm w-min">
-                  Sub-200ms across 6 continents.
-                </p>
-              </div>
-              <div className="bg-white border border-slate-200 border-solid content-stretch flex flex-col gap-2 items-start justify-self-stretch p-4 relative rounded-2xl self-stretch shrink-0">
-                <p className="font-inter-semibold font-semibold leading-5 relative shrink-0 text-slate-800 text-base whitespace-nowrap">{`Whiteboard & screen share`}</p>
-                <p className="font-inter-regular font-normal leading-6 min-w-full relative shrink-0 text-slate-500 text-sm w-min">
-                  Sketch ideas live, no Zoom required.
-                </p>
-              </div>
-              <div className="bg-white border border-slate-200 border-solid content-stretch flex flex-col gap-2 items-start justify-self-stretch p-4 relative rounded-2xl self-stretch shrink-0">
-                <p className="font-inter-semibold font-semibold leading-5 relative shrink-0 text-slate-800 text-base whitespace-nowrap">
-                  Polls, quizzes, hand-raise
-                </p>
-                <p className="font-inter-regular font-normal leading-6 min-w-full relative shrink-0 text-slate-500 text-sm w-min">
-                  Keep learners active, not lurking.
-                </p>
-              </div>
-              <div className="bg-white border border-slate-200 border-solid content-stretch flex flex-col gap-2 items-start justify-self-stretch p-4 relative rounded-2xl self-stretch shrink-0">
-                <p className="font-inter-semibold font-semibold leading-5 relative shrink-0 text-slate-800 text-base whitespace-nowrap">{`Auto attendance & recording`}</p>
-                <p className="font-inter-regular font-normal leading-6 min-w-full relative shrink-0 text-slate-500 text-sm w-min">
-                  Saved straight to the course timeline.
-                </p>
-              </div>
-            </div>
-            <button type="button" onClick={() => setOverlay({ type: "catalog", liveOnly: true })} className="bg-secondary-500 content-stretch flex gap-2 h-14 items-center justify-center overflow-clip px-8 py-4 relative rounded-lg shrink-0 transition-colors hover:bg-secondary-600">
-              <p className="wrap-break-word font-inter-semibold font-semibold leading-5 not-italic relative shrink-0 text-slate-800 text-base whitespace-nowrap">
-                Explore Live Studio
-              </p>
-              <div className="relative shrink-0 size-5">
-                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgHeroiconsMiniArrowRight1} />
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
+      <LiveStudio />
       <Experts />
-      <div className="xl:h-101.5 overflow-clip relative shrink-0 w-full px-4 md:px-8 py-16 xl:p-0" style={{ backgroundImage: "linear-gradient(145.1440091350974deg, rgb(0, 142, 111) 24.443%, rgb(0, 81, 63) 4.7981%, rgb(0, 40, 31) 55.653%)" }}>
-        <div className="relative z-10 mx-auto content-stretch flex flex-col xl:flex-row gap-8 items-start xl:items-center justify-between w-full max-w-304 xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2">
-          <div className="wrap-break-word content-stretch flex flex-col gap-6 items-start relative shrink-0 w-full xl:w-160.75">
-            <p className="font-instrument-bold font-bold leading-normal relative shrink-0 text-32 md:text-40 xl:text-5xl text-white tracking-tight w-full" style={{ fontVariationSettings: '"wdth" 100' }}>
-              🚀 Start Learning on Your Terms
-            </p>
-            <div className="flex flex-col font-inter-regular font-normal justify-center leading-0 not-italic relative shrink-0 text-slate-300 text-sm w-full">
-              <p className="leading-5.5">{`If you're looking to switch your career, get a certification, or explore something new, THKEE allows you the flexibility to learn whenever and how you'd like to.`}</p>
-            </div>
-          </div>
-          <div className="content-stretch flex flex-col sm:flex-row gap-4 items-stretch sm:items-start relative shrink-0 w-full sm:w-auto">
-            <button type="button" onClick={() => (user ? setOverlay({ type: "catalog" }) : openAuth())} className="bg-secondary-500 content-stretch flex gap-2 h-14 items-center justify-center overflow-clip px-8 py-4 relative rounded-lg shrink-0 transition-colors hover:bg-secondary-600">
-              <p className="wrap-break-word font-inter-medium font-medium leading-5 not-italic relative shrink-0 text-slate-800 text-base text-center whitespace-nowrap">
-                Get Started
-              </p>
-              <div className="relative shrink-0 size-5">
-                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgHeroiconsSolidArrowUpRight} />
-              </div>
-            </button>
-            <button type="button" onClick={() => setOverlay({ type: "catalog" })} className="bg-slate-150 content-stretch flex gap-2 h-14 items-center justify-center overflow-clip px-5 py-2.5 relative rounded-lg shrink-0 transition-colors hover:bg-white">
-              <p className="wrap-break-word font-inter-medium font-medium leading-5 not-italic relative shrink-0 text-slate-800 text-base whitespace-nowrap">
-                Browse Courses
-              </p>
-              <div className="relative shrink-0 size-5">
-                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgHeroiconsSolidArrowUpRight} />
-              </div>
-            </button>
-          </div>
-        </div>
-        <Parallax speed={0.25} className="pointer-events-none absolute inset-0">
-          <div className="absolute flex items-center justify-center -left-42.75 size-124 -top-76.25">
-            <div className="flex-none rotate-90">
-              <div className="relative size-124">
-                <div className="absolute bottom-0 left-1/2 right-0 top-0">
-                  <img alt="" className="block max-w-none size-full" src={imgEllipse12} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Parallax>
-        <Parallax speed={-0.15} className="pointer-events-none absolute inset-0">
-          <div className="absolute flex items-center justify-center left-59 size-69 top-97.25">
-            <div className="-rotate-90 flex-none">
-              <div className="relative size-69">
-                <div className="absolute bottom-0 left-1/2 right-0 top-0">
-                  <img alt="" className="block max-w-none size-full" src={imgEllipse14} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Parallax>
-        <Parallax speed={-0.2} className="pointer-events-none absolute inset-0">
-          <div className="absolute flex items-center justify-center left-236 size-65.5 -top-48">
-            <div className="flex-none rotate-90">
-              <div className="relative size-65.5">
-                <div className="absolute bottom-0 left-1/2 right-0 top-0">
-                  <img alt="" className="block max-w-none size-full" src={imgEllipse15} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Parallax>
-        <Parallax speed={0.15} className="pointer-events-none absolute inset-0">
-          <div className="absolute flex items-center justify-center left-356 size-124 top-69.75">
-            <div className="-rotate-90 -scale-y-100 flex-none">
-              <div className="relative size-124">
-                <div className="absolute bottom-0 left-1/2 right-0 top-0">
-                  <img alt="" className="block max-w-none size-full" src={imgEllipse13} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </Parallax>
-      </div>
-      <div className="bg-amber-500/4 content-stretch flex flex-col items-center overflow-clip relative shrink-0 w-full">
-        <div className="bg-gradient-to-b content-stretch flex flex-col from-olive-100 gap-15 items-center justify-center py-24 relative shrink-0 to-white w-full">
-          <div className="content-stretch flex flex-col items-start relative shrink-0 w-full">
-            <div className="content-stretch flex flex-col items-center px-5 relative shrink-0 w-full">
-              <div className="wrap-break-word content-stretch flex flex-col gap-4 items-center sm:px-5 relative shrink-0 text-center w-full max-w-135">
-                <p className="font-instrument-bold font-bold leading-normal relative shrink-0 text-slate-900 text-32 md:text-40 xl:text-5xl tracking-tight xl:whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
-                  Our well-wishers thought
-                </p>
-                <div className="flex flex-col font-inter-regular font-normal justify-center leading-0 min-w-full not-italic relative shrink-0 text-slate-800 text-sm w-min">
-                  <p className="leading-5.5">{`At Thkee, we're proud of the successes of our students & instructors. Here's what some of them have to say`}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="content-stretch flex flex-col gap-10 items-center relative shrink-0 w-full">
-            <div ref={sliderRef} className="h-80 sm:h-72 w-full-minus-8 max-w-335.25 overflow-hidden">
-              <div className="flex h-full gap-6 transition-transform duration-500 ease-out" style={{ transform: `translateX(-${currentSlide * slider.step}px)` }}>
-                {testimonials.map((t) => (
-                  <div key={t.name} className="bg-white border border-slate-200 border-solid content-stretch flex flex-col gap-4 h-full items-start px-5 md:px-8 py-5 md:py-6 relative rounded-2xl shrink-0 w-full sm:w-107.75">
-                    <Star className="content-stretch flex flex-col items-start relative shrink-0" />
-                    <p className="wrap-break-word grow shrink-0 basis-0 font-inter-regular font-normal leading-6 min-h-px min-w-full not-italic overflow-hidden relative text-slate-800 text-sm w-min">{`“${t.quote}”`}</p>
-                    <div className="content-stretch flex gap-4 items-center relative shrink-0 w-full">
-                      <div className="content-stretch flex items-center justify-center p-2.5 relative rounded-3xl shrink-0 size-10" style={{ backgroundColor: t.color }}>
-                        <p className="font-inter-bold font-bold leading-5 not-italic relative shrink-0 text-primary-100 text-sm whitespace-nowrap">{t.initials}</p>
-                      </div>
-                      <div className="wrap-break-word content-stretch flex grow shrink-0 basis-0 flex-col items-start justify-center min-w-px not-italic relative">
-                        <p className="font-inter-semibold font-semibold leading-6 -mb-0.5 relative shrink-0 text-slate-800 text-sm w-full">{t.name}</p>
-                        <p className="font-inter-regular font-normal leading-4.5 relative shrink-0 text-slate-400 text-xs w-full">{t.role}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="content-stretch flex flex-col items-center relative shrink-0 w-full">
-              <div className="bg-slate-150 content-stretch flex flex-col items-start p-2 relative rounded-3xl shrink-0">
-                <div className="content-stretch flex gap-4 items-center relative shrink-0">
-                  <button type="button" aria-label="Previous testimonials" onClick={() => setSlide((currentSlide - 1 + testimonialStops) % testimonialStops)} className="flex size-13 shrink-0 items-center justify-center rounded-full bg-white text-slate-800 transition-colors hover:bg-primary-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-                  </button>
-                  <button type="button" aria-label="Next testimonials" onClick={() => setSlide((currentSlide + 1) % testimonialStops)} className="flex size-13 shrink-0 items-center justify-center rounded-full bg-white text-slate-800 transition-colors hover:bg-primary-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StartLearning />
+      <Testimonials />
       <div className="bg-white content-stretch flex flex-col gap-15 items-center justify-center py-18 relative shrink-0 w-full">
         <div className="content-stretch flex flex-col items-start relative shrink-0 w-full">
           <div className="content-stretch flex flex-col items-center px-5 relative shrink-0 w-full">
@@ -1384,54 +971,7 @@ function LandingPage() {
           </div>
           <div className="relative order-first md:col-span-2 h-53 sm:h-85 md:h-106 xl:contents">
           <div className="absolute left-1/2 top-0 w-148 h-106 -translate-x-1/2 scale-50 sm:scale-80 md:scale-100 origin-top bg-white overflow-clip xl:inset-hero-art xl:w-auto xl:h-auto xl:translate-x-0">
-            <div className="absolute flex h-79.5 items-center justify-center left-6 top-5.5 w-125">
-              <div className="flex-none -rotate-20">
-                <div className="h-41.5 relative w-118">
-                  <div className="live-pulse absolute" style={{ inset: "-1.32% -0.46%" }}>
-                    <img alt="" className="block max-w-none size-full" src={imgEllipse1914} />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="live-float absolute" style={{ inset: "6.09% 35.1% 20.46% 27.72%" }}>
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector4} />
-            </div>
-            <div className="live-pulse absolute h-6 left-53.75 top-87.5 w-53.5">
-              <div className="absolute" style={{ inset: "-110.42% -12.38%" }}>
-                <img alt="" className="block max-w-none size-full" src={imgEllipse1915} />
-              </div>
-            </div>
-            <div className="live-float absolute" style={{ inset: "6.09% 35.1% 20.46% 27.72%" }}>
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector5} />
-            </div>
-            <div className="absolute flex h-61 items-center justify-center left-12.75 top-24 w-118.25">
-              <div className="flex-none -rotate-20">
-                <div className="h-21.75 relative w-118">
-                  <div className="live-pulse absolute" style={{ inset: "0 -0.46% -2.52% -0.46%", animationDelay: "1.5s" }}>
-                    <img alt="" className="block max-w-none size-full" src={imgEllipse1916} />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="live-dot absolute left-25 size-4.5 top-53">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse1918} />
-            </div>
-            <div className="live-dot absolute left-47.75 size-3 top-20">
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse1919} />
-            </div>
-            <div className="live-float absolute" style={{ inset: "25.95% 31.08% 51.87% 53.04%" }}>
-              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
-            </div>
-            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-80 -translate-x-1/2 -translate-y-1/2">
-              <span className="live-ring absolute inset-15 rounded-full border border-primary-700/40" />
-              <span className="live-ring absolute inset-15 rounded-full border border-primary-700/40" style={{ animationDelay: "1.6s" }} />
-              <div className="live-orbit absolute inset-0">
-                <span className="absolute left-1/2 top-0 size-2.5 -translate-x-1/2 rounded-full bg-secondary-500 shadow-xs shadow-secondary-500" />
-              </div>
-              <div className="live-orbit-rev absolute inset-10">
-                <span className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500" />
-              </div>
-            </div>
+            <ThkeeOrbit className="absolute inset-0 size-full" />
           </div>
           </div>
           <div className="relative h-48.75 xl:absolute xl:left-215 xl:right-0 xl:top-3.5">
@@ -1483,21 +1023,7 @@ function LandingPage() {
           </div>
         </div>
       </div>
-      <div id="faq" className="scroll-mt-20 bg-white content-stretch flex flex-col gap-15 items-center justify-center py-18 relative shrink-0 w-full">
-        <div className="content-stretch flex flex-col items-start relative shrink-0 w-full">
-          <div className="content-stretch flex flex-col items-center px-5 relative shrink-0 w-full">
-            <div className="wrap-break-word content-stretch flex flex-col gap-4 items-center sm:px-5 relative shrink-0 text-center w-full max-w-135">
-              <p className="font-instrument-bold font-bold leading-normal relative shrink-0 text-slate-900 text-32 md:text-40 xl:text-5xl tracking-tight xl:whitespace-nowrap" style={{ fontVariationSettings: '"wdth" 100' }}>
-                Frequently Asked Questions
-              </p>
-              <div className="flex flex-col font-inter-regular font-normal justify-center leading-0 min-w-full not-italic relative shrink-0 text-slate-800 text-sm w-min">
-                <p className="leading-5.5">Here are a few of the most frequent queries we get from learners and instructors.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <Faq />
-      </div>
+      <Faq />
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border-t border-primary-700 border-solid relative shrink-0 w-full">
         <div className="border-primary-700 border-b border-solid sm:even:border-l xl:[&:not(:first-child)]:border-l content-stretch flex flex-col items-center justify-center min-w-px px-6 md:px-12 py-8 xl:py-15 relative">
           <div className="content-stretch flex gap-5 items-center relative shrink-0 w-full">
