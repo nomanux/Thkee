@@ -430,7 +430,7 @@ function Details({ course }: { course: Course }) {
                 {t}
               </span>
             ))}
-            {course.live && <span className={`rounded-full bg-red-500 px-3 py-1 text-xs text-white ${fontSemi}`}>● Live cohort</span>}
+            {course.live && <span className={`rounded-full bg-red-500 px-3 py-1 text-xs text-white ${fontSemi}`}>● Live programme</span>}
           </div>
           <p dir="auto" className={`max-w-162.5 text-left text-base leading-6 text-slate-200 ${fontFor(course.description, fontMedium, "font-medium")}`}>
             {course.description}

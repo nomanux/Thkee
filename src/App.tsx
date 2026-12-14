@@ -19,6 +19,8 @@ import MyLearningPage from "./components/MyLearningPage";
 import PurchaseHistoryPage from "./components/PurchaseHistoryPage";
 import RefundRequestPage from "./components/RefundRequestPage";
 import SearchPage from "./components/SearchPage";
+import ConsultationsPage from "./components/ConsultationsPage";
+import LandingPageV2 from "./components/LandingPageV2";
 import ComponentsPage from "./components/ComponentsPage";
 import NotFoundPage from "./components/NotFoundPage";
 import CourseDetailsPage from "./components/CourseDetailsPage";
@@ -38,7 +40,9 @@ import { AppProvider, scrollToId, useApp } from "./store";
 const assetPathPrefix = "/assets";
 const imgFrame1618874388 = `${assetPathPrefix}/9f67c.png`;
 const imgPaper = `${assetPathPrefix}/a0b77.png`;
-const imgWeb032 = `${assetPathPrefix}/6f650.png`;
+const imgOwnPaceLearning = `${assetPathPrefix}/own-pace-learning.png`;
+const imgInteractiveLearning = `${assetPathPrefix}/interactive-learning.png`;
+const imgEasyLearningJourney = `${assetPathPrefix}/easy-learning-journey.png`;
 const imgGlobe02 = `${assetPathPrefix}/28db3.svg`;
 const imgGroup = `${assetPathPrefix}/1ff1d.svg`;
 const imgVector = `${assetPathPrefix}/94755.svg`;
@@ -113,20 +117,20 @@ const personalizedItems = [
   {
     title: "Acquire Knowledge at Your Own Pace",
     body: "Take small bite-sized classes (1-2 minutes each) so learning fits seamlessly into your busy lifestyle.",
-    image: imgWeb032,
-    alt: "Learner studying at their own pace",
+    image: imgOwnPaceLearning,
+    alt: "Learner taking a short video lesson on a laptop at a cafe",
   },
   {
     title: "Engaging in interactive learning experience",
     body: "Engage with your peers through events, live-streamed sessions, interactivity activities, and AI-powered input.",
-    image: "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-    alt: "Learners engaging together in a live session",
+    image: imgInteractiveLearning,
+    alt: "Learner surrounded by interactive lesson cards for audio, live class, books and PDFs",
   },
   {
     title: "An Easy Learning Journey",
     body: "Stay on top of your progress in real time by tracking it carefully while getting suggestions for future actions to take.",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-    alt: "Progress analytics on a laptop screen",
+    image: imgEasyLearningJourney,
+    alt: "Learner tracking course progress, milestones and achievements on a laptop",
   },
 ];
 
@@ -405,7 +409,7 @@ function Site() {
   return (
     <div className="flex min-h-dvh w-full flex-col items-center overflow-x-clip bg-white">
       <ScrollProgress />
-      <Navbar solid={route.page !== "home"} />
+      <Navbar solid={route.page !== "home" && route.page !== "landing-v2"} />
       <Overlays />
       {route.page === "search" ? (
         <SearchPage key={JSON.stringify(route)} params={route} />
@@ -429,6 +433,10 @@ function Site() {
         <AccountSettingsPage section={route.section} />
       ) : route.page === "refund" ? (
         <RefundRequestPage key={`${route.orderId}/${route.courseId}`} orderId={route.orderId} courseId={route.courseId} />
+      ) : route.page === "landing-v2" ? (
+        <LandingPageV2 />
+      ) : route.page === "consultations" ? (
+        <ConsultationsPage />
       ) : route.page === "course" ? (
         <CourseDetailsPage key={route.id} id={route.id} />
       ) : (

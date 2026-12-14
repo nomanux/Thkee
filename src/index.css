@@ -851,3 +851,16 @@ body {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* Search palette: 80% of the viewport, as on the live site. */
+@utility max-h-palette {
+  max-height: 80vh;
+}
+
+/* Hides a scrollbar but keeps scrolling (search scope tabs). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

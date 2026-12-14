@@ -500,9 +500,9 @@ export type LiveSession = {
 };
 
 export const liveSessions: LiveSession[] = [
-  { id: "sales-300", title: "تعلم مضاعفة المبيعات في 300 دقيقة", host: "محمد ابو رحال", format: "Cohort", dayOffset: 0, hour: 18, minutes: 300, price: 199, seatsLeft: null },
-  { id: "clinical-case", title: "صياغة الحالة الإكلينيكية: من التقييم إلى الخطة العلاجية", host: "Omnia Nabil", format: "Cohort", dayOffset: 1, hour: 16, minutes: 120, price: 149, seatsLeft: 4 },
-  { id: "sovereign-cognition", title: "الإدراك السيادي: برنامج تدريبي في بناء المعنى والانتباه والقيادة المعرفية للقرار", host: "أ.د.خالد دقروق", format: "Cohort", dayOffset: 2, hour: 18, minutes: 180, price: 249, seatsLeft: null },
+  { id: "sales-300", title: "تعلم مضاعفة المبيعات في 300 دقيقة", host: "محمد ابو رحال", format: "Live programme", dayOffset: 0, hour: 18, minutes: 300, price: 199, seatsLeft: null },
+  { id: "clinical-case", title: "صياغة الحالة الإكلينيكية: من التقييم إلى الخطة العلاجية", host: "Omnia Nabil", format: "Live programme", dayOffset: 1, hour: 16, minutes: 120, price: 149, seatsLeft: 4 },
+  { id: "sovereign-cognition", title: "الإدراك السيادي: برنامج تدريبي في بناء المعنى والانتباه والقيادة المعرفية للقرار", host: "أ.د.خالد دقروق", format: "Live programme", dayOffset: 2, hour: 18, minutes: 180, price: 249, seatsLeft: null },
 ];
 
 export type Expert = {

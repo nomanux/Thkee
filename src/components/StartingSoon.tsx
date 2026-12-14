@@ -51,7 +51,7 @@ export default function StartingSoon() {
   return (
     <section className="w-full bg-slate-25 px-4 py-16 md:px-8 xl:py-24">
       <div className="mx-auto flex w-full max-w-330 flex-col gap-8">
-        <SectionHeading eyebrow="Live & cohorts" title="Starting soon" subtitle="Join a live cohort this week — learn together with an expert and a small group of peers." />
+        <SectionHeading eyebrow="Live programmes" title="Starting soon" subtitle="Join a live programme this week — learn together with an expert and a small group of peers." />
         <ol className="flex flex-col gap-3">
           {liveSessions.map((s) => {
             const start = startOf(s);

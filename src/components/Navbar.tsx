@@ -19,6 +19,7 @@ import { fontFor, fontMedium, fontRegular, fontSemi } from "../fonts";
 import { formatPrice, load, openAccount, openMessages, openMyLearning, openPurchaseHistory, scrollToId, useApp, type Lang } from "../store";
 import { buttonClass } from "./Button"
 import { HoverPill } from "./Menus";
+import ThkeeSearch from "./ThkeeSearch";
 
 const imgLogo = "/assets/820a1.svg";
 const imgChevronDown = "/assets/edb9c.svg";
@@ -171,6 +172,11 @@ function SearchBox({ onDone, autoFocus = false, shortcut = false }: { onDone?: (
       )}
     </div>
   );
+}
+
+// Desktop search field: opens the Thkee search modal (also on Ctrl/Cmd+K).
+function SearchTrigger() {
+  return <ThkeeSearch className="h-9 w-full rounded-lg bg-white/8 pl-3 pr-2.5 text-sm text-white/55 shadow-none transition-colors hover:bg-white/11" />;
 }
 
 function ExploreMenu() {
@@ -482,9 +488,12 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           <ExploreMenu />
         </div>
         <div className="hidden min-w-px max-w-110 grow shrink-0 basis-0 pl-2.5 md:flex">
-          <SearchBox shortcut />
+          <SearchTrigger />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <a href="#/consultations" className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm leading-5 text-white/80 transition hover:bg-white/10 hover:text-white xl:flex ${fontMedium}`}>
+            Consultations
+          </a>
           <button type="button" onClick={() => openMyLearning()} className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm leading-5 text-white/80 transition hover:bg-white/10 hover:text-white xl:flex ${fontMedium}`}>
             My learning
           </button>

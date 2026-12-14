@@ -720,7 +720,7 @@ export default function AccountSettingsPage({ section }: { section: string }) {
                 const active = s.id === current;
                 const danger = s.id === "close";
                 return (
-                  <button key={s.id} type="button" aria-current={active ? "page" : undefined} onClick={() => openAccount(s.id)} className={`flex h-9 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-left text-sm transition-colors ${active ? (danger ? `bg-red-50 text-red-700 ${fontMedium}` : `bg-primary-100 text-primary-700 ${fontMedium}`) : danger ? `text-red-600 hover:bg-red-50 ${fontRegular}` : `text-slate-600 hover:bg-slate-100 hover:text-slate-900 ${fontRegular}`}`}>
+                  <button key={s.id} type="button" aria-current={active ? "page" : undefined} onClick={() => openAccount(s.id)} className={`flex h-9 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-left text-sm transition-colors ${active ? (danger ? `bg-red-50 text-red-700 ${fontMedium}` : `bg-primary-100 text-primary-700 ${fontMedium}`) : danger ? `text-red-600 hover:bg-red-50 ${fontRegular}` : `text-slate-600 hover:bg-slate-100 hover:text-slate-900 ${fontRegular}`}`}>
                     <HugeiconsIcon icon={s.icon} size={18} strokeWidth={1.7} aria-hidden="true" className="shrink-0" />
                     {s.label}
                   </button>

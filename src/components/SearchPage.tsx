@@ -15,7 +15,7 @@ const languageOf = (c: Course) => (arabic.test(c.title) ? "Arabic" : "English");
 // Bestseller = the top 15% of the catalogue by enrolments, so the badge stays rare enough to mean something.
 const bestsellerFloor = courses.map((c) => c.students).sort((a, b) => b - a)[Math.max(0, Math.ceil(courses.length * 0.15) - 1)] ?? Infinity;
 export const isBestseller = (c: Course) => c.students >= bestsellerFloor;
-const formatOf = (c: Course) => (c.live ? "Live cohort" : "Recorded");
+const formatOf = (c: Course) => (c.live ? "Live programme" : "Recorded");
 const lengthBuckets = [
   { label: "0 – 2 hours", test: (h: number) => h < 2 },
   { label: "2 – 5 hours", test: (h: number) => h >= 2 && h < 5 },
@@ -146,7 +146,7 @@ export function ResultCard({ course }: { course: Course }) {
             By {course.instructor}
           </span>
         </div>
-        <span dir="auto" className={`line-clamp-2 min-h-12 text-left text-base leading-6 text-slate-800 transition-colors group-hover:text-primary-700 ${fontFor(course.title, fontSemi)}`}>
+        <span dir="auto" className={`line-clamp-2 text-left text-base leading-6 text-slate-800 transition-colors group-hover:text-primary-700 ${fontFor(course.title, fontSemi)}`}>
           {course.title}
         </span>
         {/* The facts people compare before opening a course: length, size and level. */}
@@ -368,7 +368,7 @@ const FILTER_ICONS: Record<string, ReactNode> = {
 function FilterSection({ title, children, defaultOpen = true, selected = 0, icon }: { title: string; children: ReactNode; defaultOpen?: boolean; selected?: number; icon?: keyof typeof FILTER_ICONS }) {
   const [open, setOpen] = useState(defaultOpen || selected > 0);
   return (
-    <div className="py-3.5 first:pt-1 last:pb-1">
+    <div className="py-3 first:pt-1 last:pb-1">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="group flex w-full items-center gap-2.5 text-left">
         {icon && (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-slate-500" aria-hidden="true">
@@ -484,7 +484,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
     ...emptyFilters,
     category: params.category ? [params.category] : [],
     sub: params.sub ? [params.sub] : [],
-    format: params.live ? ["Live cohort"] : [],
+    format: params.live ? ["Live programme"] : [],
   });
   const [sort, setSort] = useState("Most Popular");
   const [page, setPage] = useState(1);
@@ -492,7 +492,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
   const [drawer, setDrawer] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const heading = params.q ? `Results for “${params.q}”` : params.sub ? `${params.sub} Courses` : params.category ? `${params.category} Courses` : params.live ? "Live Cohort Courses" : "All Courses";
+  const heading = params.q ? `Results for “${params.q}”` : params.sub ? `${params.sub} Courses` : params.category ? `${params.category} Courses` : params.live ? "Live Programmes" : "All Courses";
   const topicName = params.sub ?? params.category ?? (params.q ? `“${params.q}”` : "Thkee");
 
   const scope = useMemo(() => courses.filter((c) => matchesQuery(c, query.trim())), [query]);
@@ -514,7 +514,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
   const pages = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice((page - 1) * pageSize, page * pageSize);
 
-  const routeScope = useMemo(() => courses.filter((c) => matchesQuery(c, params.q ?? "") && passes.category(c, params.category ? [params.category] : []) && passes.sub(c, params.sub ? [params.sub] : []) && passes.format(c, params.live ? ["Live cohort"] : [])), [params]);
+  const routeScope = useMemo(() => courses.filter((c) => matchesQuery(c, params.q ?? "") && passes.category(c, params.category ? [params.category] : []) && passes.sub(c, params.sub ? [params.sub] : []) && passes.format(c, params.live ? ["Live programme"] : [])), [params]);
   // Popular courses outside this topic, shown under the results when the topic itself has only a few.
   const suggestions = useMemo(() => courses.filter((c) => !routeScope.includes(c)).sort(sorters["Most Popular"]).slice(0, 8), [routeScope]);
   // An editor's pick only makes sense when it really belongs to this topic and there are enough courses to pick from.
@@ -551,8 +551,8 @@ export default function SearchPage({ params }: { params: SearchParams }) {
 
   const sidebar = (
     <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border border-slate-200 bg-white px-4 pb-2 pt-4 shadow-sm">
-        <div className="flex items-center gap-2 border-b border-slate-150 pb-3">
+      <div className="rounded-2xl border border-slate-200 bg-white px-4 pb-1 pt-3 shadow-sm">
+        <div className="flex items-center gap-2 border-b border-slate-150 pb-2.5">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M4 6h16M7 12h10M10 18h4" />
           </svg>
@@ -596,7 +596,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
             ))}
           </FilterSection>
           <FilterSection title="Course format" icon="layers" selected={filters.format.length} defaultOpen={false}>
-            <Chips options={["Recorded", "Live cohort"].map((v) => ({ label: v, count: count("format", (c) => formatOf(c) === v), checked: filters.format.includes(v), onToggle: () => toggle("format", v) }))} />
+            <Chips options={["Recorded", "Live programme"].map((v) => ({ label: v, count: count("format", (c) => formatOf(c) === v), checked: filters.format.includes(v), onToggle: () => toggle("format", v) }))} />
           </FilterSection>
           <FilterSection title="Level" icon="level" selected={filters.level.length} defaultOpen={false}>
             <Chips options={["Beginner", "Intermediate", "Advanced"].map((v) => ({ label: v, count: count("level", (c) => c.level === v), checked: filters.level.includes(v), onToggle: () => toggle("level", v) }))} />
@@ -628,8 +628,8 @@ export default function SearchPage({ params }: { params: SearchParams }) {
 
   return (
     <main className="w-full bg-white pt-14">
-      <section className="w-full border-b border-slate-200 bg-slate-25 px-4 pb-8 pt-10 md:px-8">
-        <div className="mx-auto flex max-w-310 flex-col gap-3">
+      <section className="w-full border-b border-slate-200 bg-slate-25 px-4 pb-6 pt-6 md:px-8">
+        <div className="mx-auto flex max-w-310 flex-col gap-2">
           <nav aria-label="Breadcrumb" className={`flex items-center gap-2 text-13 text-slate-500 ${fontRegular}`}>
             <a href="#" className="hover:text-primary-700">
               Home
@@ -661,16 +661,16 @@ export default function SearchPage({ params }: { params: SearchParams }) {
             {heading}
           </h1>
           <p className={`text-sm text-slate-600 ${fontRegular}`}>
-            {routeScope.length} {routeScope.length === 1 ? "course" : "courses"} taught by expert instructors. Learn at your own pace or join a live cohort.
+            {routeScope.length} {routeScope.length === 1 ? "course" : "courses"} taught by expert instructors. Learn at your own pace or join a live programme.
           </p>
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-310 flex-col gap-14 px-4 py-10 md:px-8 xl:px-0">
-        <section ref={resultsRef} aria-label="Search results" className="flex scroll-mt-24 flex-col gap-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-aside-278 lg:gap-12">
+      <div className="mx-auto flex max-w-310 flex-col gap-10 px-4 py-6 md:px-8 xl:px-0">
+        <section ref={resultsRef} aria-label="Search results" className="flex scroll-mt-24 flex-col gap-4">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-aside-278 lg:gap-8">
             <aside className="hidden lg:block">{sidebar}</aside>
-            <div className="flex min-w-0 flex-col gap-5">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className={`text-15 text-slate-800 ${fontSemi}`}>
                   {results.length} {results.length === 1 ? "course" : "courses"} found
@@ -708,7 +708,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
                 </div>
               )}
               {shown.length ? (
-                <div key={`${page}-${results.length}-${sort}`} className="fade-up grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+                <div key={`${page}-${results.length}-${sort}`} className="fade-up grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
                   {shown.map((c) => (
                     <ResultCard key={c.id} course={c} />
                   ))}
@@ -764,7 +764,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
         </section>
 
         {featured && (
-          <section className="flex flex-col gap-5">
+          <section className="flex flex-col gap-4">
             <h2 dir="auto" className={`m-0 text-left text-22 text-slate-900 md:text-2xl ${fontFor(topicName, fontHeading, "font-bold")}`}>
               Editor’s pick in {topicName}
             </h2>
@@ -773,7 +773,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
         )}
 
         {routeScope.length < 4 && suggestions.length > 0 && (
-          <section className="flex flex-col gap-5 border-t border-slate-200 pt-12">
+          <section className="flex flex-col gap-4 border-t border-slate-200 pt-8">
             <div className="flex flex-col gap-1.5">
               <h2 className={`m-0 text-left text-22 text-slate-900 md:text-2xl ${fontHeading}`}>You might also like</h2>
               <p className={`text-sm text-slate-600 ${fontRegular}`}>Only a few courses match {topicName} right now, so here are some popular courses from other topics.</p>
@@ -782,7 +782,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
           </section>
         )}
 
-        <section className="flex flex-col gap-5">
+        <section className="flex flex-col gap-4">
           <h2 dir="auto" className={`m-0 text-left text-22 text-slate-900 md:text-2xl ${fontFor(topicName, fontHeading, "font-bold")}`}>
             {topicName} students also learn
           </h2>
