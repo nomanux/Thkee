@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import CourseHover from "./CourseHover";
 import { categories, courses, experts, infoPages, type Course } from "../data";
 import { fontBold, fontFor, fontHeading, fontMedium, fontRegular, fontSemi } from "../fonts";
 import { ExpertAvatar } from "./Experts";
@@ -124,30 +125,32 @@ export function CourseCard({ course }: { course: Course }) {
   const { setOverlay, addToCart, enrolledIds } = useApp();
   const enrolled = enrolledIds.includes(course.id);
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-2xl">
-      <button type="button" className="text-left" onClick={() => setOverlay({ type: "course", id: course.id })}>
-        <CourseThumb course={course} className="aspect-video" />
-      </button>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        {course.image && <p dir="auto" className={`line-clamp-2 text-left text-15 leading-normal text-slate-900 ${fontFor(course.title, fontSemi)}`}>{course.title}</p>}
-        <p dir="auto" className={`text-left text-13 text-slate-500 ${fontFor(course.instructor, fontRegular, "font-normal")}`}>{course.instructor}</p>
-        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 ${fontRegular}`}>
-          <Stars rating={course.rating} />
-          <span>{course.students.toLocaleString()} learners</span>
-          <span>{course.duration ?? `${course.hours}h`} · {course.level}</span>
-        </div>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <span className={`text-17 text-slate-900 ${fontBold}`}>{formatPrice(course.price)}</span>
-          {enrolled ? (
-            <span className={`rounded-lg bg-primary-200 px-3 py-2 text-13 text-primary-700 ${fontSemi}`}>Enrolled</span>
-          ) : (
-            <button type="button" onClick={() => addToCart(course)} className={`rounded-lg bg-slate-900 px-3 py-2 text-13 text-white transition hover:bg-primary-700 ${fontSemi}`}>
-              Add to cart
-            </button>
-          )}
+    <CourseHover course={course}>
+      <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-2xl">
+        <button type="button" className="text-left" onClick={() => setOverlay({ type: "course", id: course.id })}>
+          <CourseThumb course={course} className="aspect-video" />
+        </button>
+        <div className="flex flex-1 flex-col gap-2 p-4">
+          {course.image && <p dir="auto" className={`line-clamp-2 text-left text-15 leading-normal text-slate-900 ${fontFor(course.title, fontSemi)}`}>{course.title}</p>}
+          <p dir="auto" className={`text-left text-13 text-slate-500 ${fontFor(course.instructor, fontRegular, "font-normal")}`}>{course.instructor}</p>
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 ${fontRegular}`}>
+            <Stars rating={course.rating} />
+            <span>{course.students.toLocaleString()} learners</span>
+            <span>{course.duration ?? `${course.hours}h`} · {course.level}</span>
+          </div>
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+            <span className={`text-17 text-slate-900 ${fontBold}`}>{formatPrice(course.price)}</span>
+            {enrolled ? (
+              <span className={`rounded-lg bg-primary-200 px-3 py-2 text-13 text-primary-700 ${fontSemi}`}>Enrolled</span>
+            ) : (
+              <button type="button" onClick={() => addToCart(course)} className={`rounded-lg bg-slate-900 px-3 py-2 text-13 text-white transition hover:bg-primary-700 ${fontSemi}`}>
+                Add to cart
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </CourseHover>
   );
 }
 

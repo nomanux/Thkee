@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import CourseHover from "./CourseHover";
 import { categories, courses, courseTags, type Course } from "../data";
 import { fontBold, fontFor, fontHeading, fontMedium, fontRegular, fontSemi } from "../fonts";
 import { useApp, type SearchParams } from "../store";
@@ -127,57 +128,59 @@ function Price({ course, size = "text-lg" }: { course: Course; size?: string }) 
 export function ResultCard({ course }: { course: Course }) {
   const { setOverlay } = useApp();
   return (
-    <button
-      type="button"
-      onClick={() => setOverlay({ type: "course", id: course.id })}
-      className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
-    >
-      <div className="relative overflow-hidden">
-        <CourseThumb course={course} showTitle={false} className="aspect-video transition-transform duration-500 group-hover:scale-104" />
-        {isBestseller(course) && <span className={`absolute bottom-3 left-3 rounded-md bg-lime-300 px-2.5 py-1 text-xs text-slate-800 ${fontSemi}`}>Bestseller</span>}
-      </div>
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5">
-            <span className={`text-sm text-slate-900 ${fontSemi}`}>{course.rating.toFixed(1)}</span>
-            <Stars value={course.rating} />
-          </span>
-          <span dir="auto" className={`truncate text-13 text-slate-600 ${fontFor(course.instructor, fontRegular, "font-normal")}`}>
-            By {course.instructor}
-          </span>
+    <CourseHover course={course}>
+      <button
+        type="button"
+        onClick={() => setOverlay({ type: "course", id: course.id })}
+        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
+      >
+        <div className="relative overflow-hidden">
+          <CourseThumb course={course} showTitle={false} className="aspect-video transition-transform duration-500 group-hover:scale-104" />
+          {isBestseller(course) && <span className={`absolute bottom-3 left-3 rounded-md bg-lime-300 px-2.5 py-1 text-xs text-slate-800 ${fontSemi}`}>Bestseller</span>}
         </div>
-        <span dir="auto" className={`line-clamp-2 text-left text-base leading-6 text-slate-800 transition-colors group-hover:text-primary-700 ${fontFor(course.title, fontSemi)}`}>
-          {course.title}
-        </span>
-        {/* The facts people compare before opening a course: length, size and level. */}
-        <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-13 text-slate-500 ${fontRegular}`}>
-          <span className="flex items-center gap-1.5">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            {course.duration ?? `${course.hours} hours`}
+        <div className="flex flex-1 flex-col gap-2.5 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <span className={`text-sm text-slate-900 ${fontSemi}`}>{course.rating.toFixed(1)}</span>
+              <Stars value={course.rating} />
+            </span>
+            <span dir="auto" className={`truncate text-13 text-slate-600 ${fontFor(course.instructor, fontRegular, "font-normal")}`}>
+              By {course.instructor}
+            </span>
+          </div>
+          <span dir="auto" className={`line-clamp-2 text-left text-base leading-6 text-slate-800 transition-colors group-hover:text-primary-700 ${fontFor(course.title, fontSemi)}`}>
+            {course.title}
           </span>
-          <span className="flex items-center gap-1.5">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5zM13 4h5.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H13z" />
-            </svg>
-            {course.lessons} lessons
-          </span>
+          {/* The facts people compare before opening a course: length, size and level. */}
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-13 text-slate-500 ${fontRegular}`}>
+            <span className="flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              {course.duration ?? `${course.hours} hours`}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 5.5A1.5 1.5 0 015.5 4H11v16H5.5A1.5 1.5 0 014 18.5zM13 4h5.5A1.5 1.5 0 0120 5.5v13a1.5 1.5 0 01-1.5 1.5H13z" />
+              </svg>
+              {course.lessons} lessons
+            </span>
+          </div>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-150 pt-3">
+            <span className={`flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700 ${fontMedium}`}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 19v-4" />
+                <path d="M12 19v-9" className={course.level === "Beginner" ? "opacity-30" : ""} />
+                <path d="M19 19V5" className={course.level === "Advanced" ? "" : "opacity-30"} />
+              </svg>
+              {course.level}
+            </span>
+            <Price course={course} size="text-17" />
+          </div>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-150 pt-3">
-          <span className={`flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700 ${fontMedium}`}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 19v-4" />
-              <path d="M12 19v-9" className={course.level === "Beginner" ? "opacity-30" : ""} />
-              <path d="M19 19V5" className={course.level === "Advanced" ? "" : "opacity-30"} />
-            </svg>
-            {course.level}
-          </span>
-          <Price course={course} size="text-17" />
-        </div>
-      </div>
-    </button>
+      </button>
+    </CourseHover>
   );
 }
 

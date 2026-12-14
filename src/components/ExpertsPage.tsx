@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, FavouriteIcon, FilterHorizontalIcon, PlayIcon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Cancel01Icon, FavouriteIcon, FilterHorizontalIcon, PlayIcon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { browseExperts, type BrowseExpert } from "../browseExperts";
 import { fontBold, fontHeading, fontMedium, fontRegular, fontSemi } from "../fonts";
 import { useApp } from "../store";
@@ -58,9 +58,13 @@ function Portrait({ e, className = "" }: { e: BrowseExpert; className?: string }
   const [a, b] = colorsFor(e.id);
   return (
     <div className={`relative flex items-center justify-center overflow-hidden ${className}`} style={{ backgroundImage: `linear-gradient(140deg, ${a}, ${b})` }}>
-      <span aria-hidden="true" className={`flex size-20 -translate-y-6 select-none items-center justify-center rounded-full bg-white/15 text-3xl tracking-tight text-white ring-2 ring-white/30 backdrop-blur-sm ${fontHeading}`}>
-        {initials(e.name)}
-      </span>
+      {e.photo ? (
+        <img src={e.photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover object-top" />
+      ) : (
+        <span aria-hidden="true" className={`flex size-20 -translate-y-6 select-none items-center justify-center rounded-full bg-white/15 text-3xl tracking-tight text-white ring-2 ring-white/30 backdrop-blur-sm ${fontHeading}`}>
+          {initials(e.name)}
+        </span>
+      )}
       <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-slate-950/85 to-transparent" />
     </div>
   );
@@ -77,56 +81,108 @@ function Rating({ e, light = false }: { e: BrowseExpert; light?: boolean }) {
   );
 }
 
-function ExpertCard({ e, saved, onSave, onBook, onProfile }: { e: BrowseExpert; saved: boolean; onSave: () => void; onBook: () => void; onProfile: () => void }) {
-  const price = priceLabel(e);
+// Team-page style card: a tall portrait in black and white that turns to colour on hover,
+// a big name under it, and the booking bar sliding up over the photo.
+function ExpertMedia({ e }: { e: BrowseExpert }) {
+  const [a, b] = colorsFor(e.id);
+  if (e.photo)
+    return (
+      <>
+        <img
+          src={e.photo}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 size-full object-cover object-top transition duration-700 ease-out group-hover:scale-105 lg:grayscale lg:group-hover:grayscale-0 motion-reduce:transition-none"
+        />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-slate-950/60 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+      </>
+    );
+  // No photo: the initials set large, like a type specimen, filling with the expert's colour on hover.
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <button type="button" onClick={onProfile} className="relative block text-left" aria-label={`View ${e.name}`}>
-        <Portrait e={e} className="aspect-4/3 transition-transform duration-500 group-hover:scale-103" />
-        {e.intro && (
-          <span className={`absolute left-3 top-3 flex items-center gap-1 rounded-full bg-slate-950/70 px-2 py-0.5 text-xs text-white backdrop-blur ${fontSemi}`}>
-            <HugeiconsIcon icon={PlayIcon} size={12} />
-            {e.intro}
-          </span>
-        )}
-        <span className="absolute inset-x-4 bottom-3 flex flex-col gap-0.5">
-          <span className={`truncate text-17 text-white ${fontSemi}`}>{e.name}</span>
-          {e.headline && <span className={`line-clamp-1 text-13 text-white/80 ${fontRegular}`}>{e.headline}</span>}
-          <Rating e={e} light />
-        </span>
+    <>
+      <span aria-hidden="true" className="absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100" style={{ backgroundImage: `linear-gradient(150deg, ${a}, ${b})` }} />
+      <span aria-hidden="true" className="board-dots absolute inset-0 opacity-40" />
+      <span aria-hidden="true" className={`absolute inset-0 flex items-center justify-center text-8xl tracking-tighter text-slate-300 transition duration-500 group-hover:scale-110 group-hover:text-white/90 ${fontHeading}`}>
+        {initials(e.name)}
+      </span>
+    </>
+  );
+}
+
+function ExpertCard({ e, index, saved, onSave, onBook, onProfile }: { e: BrowseExpert; index: number; saved: boolean; onSave: () => void; onBook: () => void; onProfile: () => void }) {
+  const price = priceLabel(e);
+  // On the photo the button is yellow; under the card on phones it is the full-width green button.
+  const cta = (under = false, wide = false) =>
+    e.bookable ? (
+      <button type="button" onClick={onBook} className={`h-11 shrink-0 rounded-full px-4 text-13 shadow-popover transition ${wide || under ? "w-full" : ""} ${under ? "bg-primary-700 text-white shadow-none hover:bg-primary-800" : "bg-secondary-500 text-slate-900 hover:bg-secondary-400"} ${fontSemi}`}>
+        Book a session
       </button>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex min-h-7 items-center justify-between gap-2">
-          {e.next ? (
-            <span className={`flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-1 text-xs text-primary-700 ${fontSemi}`}>
-              <span className="size-1.5 rounded-full bg-primary-700" />
-              {slotLabel(e.next)}
-            </span>
-          ) : (
-            <span className={`text-xs text-slate-500 ${fontMedium}`}>No open times yet</span>
-          )}
+    ) : (
+      <button type="button" onClick={onProfile} className={`h-11 shrink-0 rounded-full px-4 text-13 transition ${wide || under ? "w-full" : ""} ${under ? "border border-slate-200 bg-white text-slate-900 hover:border-slate-300" : "bg-white text-slate-900 shadow-popover hover:bg-slate-100"} ${fontSemi}`}>
+        View profile
+      </button>
+    );
+  const slot = e.next ? (
+    <span className="flex items-center gap-1.5">
+      <span className="relative flex size-2">
+        <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+        <span className="relative size-2 rounded-full bg-emerald-500" />
+      </span>
+      {slotLabel(e.next)}
+    </span>
+  ) : (
+    <span>No open times yet</span>
+  );
+
+  return (
+    <article className="group flex flex-col gap-4">
+      <div className="relative aspect-4/5 overflow-hidden rounded-2xl bg-slate-100">
+        <button type="button" onClick={onProfile} aria-label={`View ${e.name}`} className="absolute inset-0 block">
+          <ExpertMedia e={e} />
+        </button>
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between">
+          <span className="flex gap-1.5">
+            <span className={`rounded-full bg-white/85 px-2 py-0.5 font-mono text-11 tracking-wider text-slate-900 backdrop-blur ${fontMedium}`}>{String(index).padStart(2, "0")}</span>
+            {e.intro && (
+              <span className={`flex items-center gap-1 rounded-full bg-slate-950/70 px-2 py-0.5 text-11 text-white backdrop-blur ${fontSemi}`}>
+                <HugeiconsIcon icon={PlayIcon} size={11} />
+                {e.intro}
+              </span>
+            )}
+          </span>
           <button
             type="button"
             onClick={onSave}
             aria-pressed={saved}
             aria-label={saved ? `Remove ${e.name} from saved` : `Save ${e.name}`}
-            className={`flex size-8 items-center justify-center rounded-full border transition ${saved ? "border-red-200 bg-red-50 text-red-500" : "border-slate-200 text-slate-500 hover:text-red-500"}`}
+            className={`pointer-events-auto flex size-9 items-center justify-center rounded-full backdrop-blur transition ${saved ? "bg-white text-red-500" : "bg-white/70 text-slate-700 hover:bg-white hover:text-red-500"}`}
           >
             <HugeiconsIcon icon={FavouriteIcon} size={16} className={saved ? "fill-current" : ""} />
           </button>
         </div>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-150 pt-3">
-          <span className={`text-sm text-slate-900 ${fontBold}`}>{price ?? ""}</span>
-          {e.bookable ? (
-            <button type="button" onClick={onBook} className={`rounded-lg bg-primary-700 px-3 py-1.5 text-13 text-white transition hover:bg-primary-800 ${fontSemi}`}>
-              Book a session
-            </button>
-          ) : (
-            <button type="button" onClick={onProfile} className={`rounded-lg border border-slate-200 px-3 py-1.5 text-13 text-slate-800 transition hover:border-primary-700 hover:text-primary-700 ${fontSemi}`}>
-              View profile
-            </button>
-          )}
+
+        {/* Desktop: next time and the action slide up over the photo */}
+        <div className="absolute inset-x-3 bottom-3 hidden translate-y-4 opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 lg:block motion-reduce:transition-none">
+          {cta(false, true)}
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5 px-1">
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={onProfile} className={`flex min-w-0 items-center gap-1 text-left text-xl leading-7 tracking-tight text-slate-900 ${fontHeading}`}>
+            <span className="truncate">{e.name}</span>
+            <HugeiconsIcon icon={ArrowUpRight01Icon} size={18} strokeWidth={2.2} className="shrink-0 -translate-x-1 text-primary-700 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+          </button>
+          <Rating e={e} />
+        </div>
+        <p className={`m-0 line-clamp-1 min-h-5 text-sm text-slate-500 ${fontRegular}`}>{e.headline}</p>
+        <div className={`mt-1 flex items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs text-slate-600 ${fontMedium}`}>
+          {slot}
+          {price && <span className={`shrink-0 text-sm text-slate-900 ${fontSemi}`}>{price}</span>}
+        </div>
+        {/* Touch and small screens: the action sits under the card */}
+        <div className="mt-2 lg:hidden">{cta(true)}</div>
       </div>
     </article>
   );
@@ -305,8 +361,8 @@ export default function ExpertsPage() {
                 {browseExperts.slice(0, 4).map((e) => {
                   const [a, b] = colorsFor(e.id);
                   return (
-                    <span key={e.id} className={`flex size-8 items-center justify-center rounded-full text-11 text-white ring-2 ring-white ${fontSemi}`} style={{ backgroundImage: `linear-gradient(140deg, ${a}, ${b})` }}>
-                      {initials(e.name)}
+                    <span key={e.id} className={`flex size-8 items-center justify-center overflow-hidden rounded-full text-11 text-white ring-2 ring-white ${fontSemi}`} style={{ backgroundImage: `linear-gradient(140deg, ${a}, ${b})` }}>
+                      {e.photo ? <img src={e.photo} alt="" className="size-full object-cover object-top" /> : initials(e.name)}
                     </span>
                   );
                 })}
@@ -406,11 +462,12 @@ export default function ExpertsPage() {
         </p>
         {list.length ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {list.slice(0, shown).map((e) => (
+            <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {list.slice(0, shown).map((e, i) => (
                 <ExpertCard
                   key={e.id}
                   e={e}
+                  index={i + 1}
                   saved={saved.includes(e.id)}
                   onSave={() => setSaved((s) => (s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id]))}
                   onBook={() => book(e)}
