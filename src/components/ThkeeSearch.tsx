@@ -50,7 +50,7 @@ const actions: SearchModalAction[] = [
   { id: "my-learning", label: "My learning", icon: "bookmark" },
 ];
 
-export default function ThkeeSearch({ className }: { className?: string }) {
+export default function ThkeeSearch({ className, trigger }: { className?: string; trigger?: "pill" | "icon" }) {
   const { openSearch } = useApp();
   const open = (picked: SearchModalItem | SearchModalAction) => {
     if ("icon" in picked) {
@@ -74,6 +74,7 @@ export default function ThkeeSearch({ className }: { className?: string }) {
       examples={["network", "leadership", "aptitude test", "AI", ...searchCategories.slice(0, 1).map((c) => c.name)]}
       onSelect={open}
       className={className}
+      trigger={trigger}
     />
   );
 }

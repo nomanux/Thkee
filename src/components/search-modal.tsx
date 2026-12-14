@@ -1436,6 +1436,8 @@ export interface SearchModalProps {
   defaultOpen?: boolean;
   onSelect?: (item: SearchModalItem | SearchModalAction) => void;
   className?: string;
+  /** Thkee: with `modal`, a wide field-like pill (default) or a round search icon button. */
+  trigger?: "pill" | "icon";
 }
 
 const DEFAULT_GROUPS = ["Products", "Shops", "Watchlist", "Keywords"];
@@ -1747,6 +1749,7 @@ export const SearchModal = React.forwardRef<HTMLDivElement, SearchModalProps>(
       defaultOpen = false,
       onSelect,
       className,
+      trigger = "pill",
     },
     ref,
   ) {
@@ -2596,6 +2599,18 @@ export const SearchModal = React.forwardRef<HTMLDivElement, SearchModalProps>(
     // Modal: a trigger, then the search over a soft backdrop, on the body.
     return (
       <>
+        {trigger === "icon" ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Search for courses"
+            aria-keyshortcuts={MOD === "⌘" ? "Meta+K" : "Control+K"}
+            title={`Search (${MOD === "⌘" ? "⌘K" : "Ctrl K"})`}
+            className={cn("grid size-9 cursor-pointer place-items-center rounded-lg text-white/85 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40", className)}
+          >
+            <SearchIcon className="size-5" />
+          </button>
+        ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -2611,6 +2626,7 @@ export const SearchModal = React.forwardRef<HTMLDivElement, SearchModalProps>(
             {MOD === "⌘" ? "⌘K" : "Ctrl K"}
           </kbd>
         </button>
+        )}
         {typeof document !== "undefined" &&
           createPortal(
             <AnimatePresence>

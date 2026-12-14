@@ -16,7 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { categories, courses } from "../data";
 import { fontFor, fontMedium, fontRegular, fontSemi } from "../fonts";
-import { formatPrice, load, openAccount, openMessages, openMyLearning, openPurchaseHistory, scrollToId, useApp, type Lang } from "../store";
+import { formatPrice, load, openAccount, openMessages, openMyLearning, openPurchaseHistory, scrollToId, searchHash, useApp, type Lang, type Route } from "../store";
 import { buttonClass } from "./Button"
 import { HoverPill } from "./Menus";
 import ThkeeSearch from "./ThkeeSearch";
@@ -172,11 +172,6 @@ function SearchBox({ onDone, autoFocus = false, shortcut = false }: { onDone?: (
       )}
     </div>
   );
-}
-
-// Desktop search field: opens the Thkee search modal (also on Ctrl/Cmd+K).
-function SearchTrigger() {
-  return <ThkeeSearch className="h-9 w-full rounded-lg bg-white/8 pl-3 pr-2.5 text-sm text-white/55 shadow-none transition-colors hover:bg-white/11" />;
 }
 
 function ExploreMenu() {
@@ -447,8 +442,16 @@ function CartButton({ className = "" }: { className?: string }) {
   );
 }
 
+// The sections thkee.com shows beside the logo. Each one knows when its page is open.
+const sections: { label: string; href: string; isActive: (route: Route) => boolean }[] = [
+  { label: "Consultations", href: "#/consultations", isActive: (r) => r.page === "consultations" },
+  { label: "Live programs", href: searchHash({ live: true }), isActive: (r) => r.page === "search" && !!r.live },
+  { label: "Recorded programs", href: searchHash({ recorded: true }), isActive: (r) => r.page === "search" && !!r.recorded },
+  { label: "Experts", href: "#/experts", isActive: (r) => r.page === "experts" },
+];
+
 export default function Navbar({ solid = false }: { solid?: boolean }) {
-  const { user, setOverlay, lang, setLang, cart, logout, openSearch, goHome, openAuth } = useApp();
+  const { user, setOverlay, lang, setLang, cart, logout, openSearch, goHome, openAuth, route } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // The teach link speaks to who is signed in: instructors go to their dashboard, learners are invited to start teaching.
@@ -487,33 +490,44 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           </button>
           <ExploreMenu />
         </div>
-        <div className="hidden min-w-px max-w-110 grow shrink-0 basis-0 pl-2.5 md:flex">
-          <SearchTrigger />
+        {/* Left: the thkee.com sections, each underlined in brand yellow while it is the open page. */}
+        <div className="ml-1 hidden h-14 items-stretch xl:flex" aria-label="Sections">
+          {sections.map((s) => {
+            const active = s.isActive(route);
+            return (
+              <a
+                key={s.label}
+                href={s.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-14 items-center whitespace-nowrap px-3 text-sm leading-5 transition hover:text-white ${active ? "text-white" : "text-white/80"} ${fontMedium}`}
+              >
+                {s.label}
+                {active && <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-secondary-500" />}
+              </a>
+            );
+          })}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <a href="#/consultations" className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm leading-5 text-white/80 transition hover:bg-white/10 hover:text-white xl:flex ${fontMedium}`}>
-            Consultations
-          </a>
-          <button type="button" onClick={() => openMyLearning()} className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm leading-5 text-white/80 transition hover:bg-white/10 hover:text-white xl:flex ${fontMedium}`}>
-            My learning
-          </button>
-          <button type="button" onClick={() => open({ type: "instructor" })} className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm leading-5 text-white/80 transition hover:bg-white/10 hover:text-white xl:flex ${fontMedium}`}>
-            {teachLabel}
-          </button>
-          <div className="mx-1.5 hidden h-5 w-px bg-white/20 xl:block" />
+          {/* Right: search icon (Ctrl/Cmd+K), cart, language, then the account actions. */}
+          <ThkeeSearch trigger="icon" />
           <CartButton className="hidden lg:flex" />
           <LanguageMenu />
           {user ? (
-            <div className="ml-1.5">
-              <UserMenu />
-            </div>
+            <>
+              <button type="button" onClick={() => open({ type: "instructor" })} className={`ml-1 hidden h-9 items-center whitespace-nowrap rounded-lg border border-white/25 px-3 text-sm leading-5 text-white transition hover:border-white/50 hover:bg-white/10 lg:flex ${fontSemi}`}>
+                {teachLabel}
+              </button>
+              <div className="ml-1.5">
+                <UserMenu />
+              </div>
+            </>
           ) : (
             <div className="ml-1 flex items-center gap-1.5">
-              <button type="button" onClick={() => (openAuth(), setMenuOpen(false))} className={`hidden h-9 items-center rounded-lg px-3 text-sm leading-5 text-white transition hover:bg-white/10 sm:flex ${fontMedium}`}>
-                Log in
-              </button>
               <button type="button" onClick={() => (openAuth(), setMenuOpen(false))} className={`${buttonClass("yellow", "md")}`}>
-                Sign up
+                Sign in
+              </button>
+              <button type="button" onClick={() => open({ type: "instructor" })} className={`hidden h-9 items-center whitespace-nowrap rounded-lg border border-white/25 px-3 text-sm leading-5 text-white transition hover:border-white/50 hover:bg-white/10 sm:flex ${fontSemi}`}>
+                Start as an expert
               </button>
             </div>
           )}
@@ -541,9 +555,14 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           </button>
           <button type="button" className={`${mobileItem} lg:hidden`} onClick={() => (openSearch({ live: true }), setMenuOpen(false))}>
             <span className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-red-500" /> Live classes
+              <span className="size-2 rounded-full bg-red-500" /> Live programmes
             </span>
           </button>
+          {sections.map((s) => (
+            <a key={s.label} href={s.href} className={`${mobileItem} xl:hidden`} onClick={() => setMenuOpen(false)}>
+              {s.label}
+            </a>
+          ))}
           <div className="flex flex-col lg:hidden">
             <p className={`px-4 pb-1 pt-3 text-xs uppercase tracking-label text-white/50 ${fontSemi}`}>Explore</p>
             {categories.map((cat) => (

@@ -20,6 +20,7 @@ import PurchaseHistoryPage from "./components/PurchaseHistoryPage";
 import RefundRequestPage from "./components/RefundRequestPage";
 import SearchPage from "./components/SearchPage";
 import ConsultationsPage from "./components/ConsultationsPage";
+import ExpertsPage from "./components/ExpertsPage";
 import LandingPageV2 from "./components/LandingPageV2";
 import ComponentsPage from "./components/ComponentsPage";
 import NotFoundPage from "./components/NotFoundPage";
@@ -435,6 +436,8 @@ function Site() {
         <RefundRequestPage key={`${route.orderId}/${route.courseId}`} orderId={route.orderId} courseId={route.courseId} />
       ) : route.page === "landing-v2" ? (
         <LandingPageV2 />
+      ) : route.page === "experts" ? (
+        <ExpertsPage />
       ) : route.page === "consultations" ? (
         <ConsultationsPage />
       ) : route.page === "course" ? (

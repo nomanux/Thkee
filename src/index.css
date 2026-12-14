@@ -247,6 +247,22 @@ body {
   input {
     font: inherit;
   }
+
+  /* Tailwind v4 preflight sets cursor: default on buttons. Restore the pointer. */
+  button,
+  summary,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="option"],
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 @keyframes pl-progress {

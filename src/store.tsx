@@ -12,8 +12,8 @@ export type Overlay =
   | { type: "booking"; expertId: string }
   | null;
 type Toast = { id: number; message: string };
-export type SearchParams = { q?: string; category?: string; sub?: string; live?: boolean };
-export type Route = { page: "home" } | { page: "landing-v2" } | { page: "consultations" } | { page: "not-found" } | { page: "login" } | { page: "cart" } | { page: "checkout" } | { page: "my-learning"; tab?: string } | { page: "purchase-history" } | { page: "refund"; orderId: string; courseId: string } | { page: "account"; section: string } | { page: "messages" } | { page: "components" } | { page: "teach" } | { page: "instructor-start" } | { page: "instructor"; newCourse?: boolean; section?: "courses" | "assignments" | "reports" | "reviews" | "qa" | "co-instructors" | "announcements" | "availability" | "apps" | "sessions" | "schedule" | "messages"; announcementCourse?: string; scheduleId?: string; appsView?: "store" | "installed"; sessionSeries?: string; sessionId?: string; sessionCourse?: string; submissionId?: string; reportView?: "revenue"; reportMonth?: string; questionId?: string; newQuestionCourse?: string } | { page: "live-create"; draftId?: string; section?: string } | { page: "course-editor"; id: string; section?: string } | { page: "learn"; id: string } | { page: "course"; id: string } | ({ page: "search" } & SearchParams);
+export type SearchParams = { q?: string; category?: string; sub?: string; live?: boolean; recorded?: boolean };
+export type Route = { page: "home" } | { page: "landing-v2" } | { page: "consultations" } | { page: "experts" } | { page: "not-found" } | { page: "login" } | { page: "cart" } | { page: "checkout" } | { page: "my-learning"; tab?: string } | { page: "purchase-history" } | { page: "refund"; orderId: string; courseId: string } | { page: "account"; section: string } | { page: "messages" } | { page: "components" } | { page: "teach" } | { page: "instructor-start" } | { page: "instructor"; newCourse?: boolean; section?: "courses" | "assignments" | "reports" | "reviews" | "qa" | "co-instructors" | "announcements" | "availability" | "apps" | "sessions" | "schedule" | "messages"; announcementCourse?: string; scheduleId?: string; appsView?: "store" | "installed"; sessionSeries?: string; sessionId?: string; sessionCourse?: string; submissionId?: string; reportView?: "revenue"; reportMonth?: string; questionId?: string; newQuestionCourse?: string } | { page: "live-create"; draftId?: string; section?: string } | { page: "course-editor"; id: string; section?: string } | { page: "learn"; id: string } | { page: "course"; id: string } | ({ page: "search" } & SearchParams);
 
 function parseRoute(): Route {
   // Typing /component or /components goes to the hash route the rest of the app uses.
@@ -66,12 +66,13 @@ function parseRoute(): Route {
   }
   if (hash === "#/v2" || hash.startsWith("#/v2?")) return { page: "landing-v2" };
   if (hash.startsWith("#/consultations")) return { page: "consultations" };
+  if (hash === "#/experts" || hash.startsWith("#/experts?")) return { page: "experts" };
   if (hash.startsWith("#/learn/")) return { page: "learn", id: decodeURIComponent(hash.slice("#/learn/".length).split("?")[0]) };
   if (hash.startsWith("#/course/")) return { page: "course", id: decodeURIComponent(hash.slice("#/course/".length).split("?")[0]) };
   // Unknown app links show the 404 page; an empty hash or a plain anchor is the homepage.
   if (!hash.startsWith("#/search")) return /^#\/./.test(hash) ? { page: "not-found" } : { page: "home" };
   const p = new URLSearchParams(hash.split("?")[1] ?? "");
-  return { page: "search", q: p.get("q") ?? undefined, category: p.get("category") ?? undefined, sub: p.get("sub") ?? undefined, live: p.get("live") === "1" };
+  return { page: "search", q: p.get("q") ?? undefined, category: p.get("category") ?? undefined, sub: p.get("sub") ?? undefined, live: p.get("live") === "1", recorded: p.get("recorded") === "1" };
 }
 
 export function searchHash(params: SearchParams) {
@@ -80,6 +81,7 @@ export function searchHash(params: SearchParams) {
   if (params.category) p.set("category", params.category);
   if (params.sub) p.set("sub", params.sub);
   if (params.live) p.set("live", "1");
+  if (params.recorded) p.set("recorded", "1");
   const qs = p.toString();
   return `#/search${qs ? `?${qs}` : ""}`;
 }

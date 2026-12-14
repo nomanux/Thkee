@@ -484,7 +484,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
     ...emptyFilters,
     category: params.category ? [params.category] : [],
     sub: params.sub ? [params.sub] : [],
-    format: params.live ? ["Live programme"] : [],
+    format: params.live ? ["Live programme"] : params.recorded ? ["Recorded"] : [],
   });
   const [sort, setSort] = useState("Most Popular");
   const [page, setPage] = useState(1);
@@ -492,7 +492,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
   const [drawer, setDrawer] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const heading = params.q ? `Results for “${params.q}”` : params.sub ? `${params.sub} Courses` : params.category ? `${params.category} Courses` : params.live ? "Live Programmes" : "All Courses";
+  const heading = params.q ? `Results for “${params.q}”` : params.sub ? `${params.sub} Courses` : params.category ? `${params.category} Courses` : params.live ? "Live Programmes" : params.recorded ? "Recorded Programmes" : "All Courses";
   const topicName = params.sub ?? params.category ?? (params.q ? `“${params.q}”` : "Thkee");
 
   const scope = useMemo(() => courses.filter((c) => matchesQuery(c, query.trim())), [query]);
@@ -514,7 +514,7 @@ export default function SearchPage({ params }: { params: SearchParams }) {
   const pages = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice((page - 1) * pageSize, page * pageSize);
 
-  const routeScope = useMemo(() => courses.filter((c) => matchesQuery(c, params.q ?? "") && passes.category(c, params.category ? [params.category] : []) && passes.sub(c, params.sub ? [params.sub] : []) && passes.format(c, params.live ? ["Live programme"] : [])), [params]);
+  const routeScope = useMemo(() => courses.filter((c) => matchesQuery(c, params.q ?? "") && passes.category(c, params.category ? [params.category] : []) && passes.sub(c, params.sub ? [params.sub] : []) && passes.format(c, params.live ? ["Live programme"] : params.recorded ? ["Recorded"] : [])), [params]);
   // Popular courses outside this topic, shown under the results when the topic itself has only a few.
   const suggestions = useMemo(() => courses.filter((c) => !routeScope.includes(c)).sort(sorters["Most Popular"]).slice(0, 8), [routeScope]);
   // An editor's pick only makes sense when it really belongs to this topic and there are enough courses to pick from.
