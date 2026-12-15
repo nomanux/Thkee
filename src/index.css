@@ -880,3 +880,27 @@ body {
     display: none;
   }
 }
+
+/* Experts page: learner stories */
+@utility grid-cols-before-after {
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+}
+@keyframes story-progress { from { width: 0%; } to { width: 100%; } }
+.story-progress { animation: story-progress 7s linear both; }
+
+/* Experts page: vertical intro video player, as wide as fits a 9:16 frame on screen */
+@utility w-reel {
+  width: min(24rem, calc((100dvh - 2rem) * 9 / 16));
+}
+
+/* Experts page: futuristic expert cards */
+@utility shadow-neon {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 12px 40px -12px rgba(52, 211, 153, 0.55);
+}
+@utility hud-grid {
+  background-image: linear-gradient(rgba(110, 231, 183, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(110, 231, 183, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@keyframes scan-line { from { top: 0%; } to { top: 100%; } }
+.scan-line { animation: scan-line 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .scan-line { animation: none; display: none; } }
