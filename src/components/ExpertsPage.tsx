@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -21,6 +22,8 @@ import {
   Tick02Icon,
   UserGroupIcon,
   Video01Icon,
+  VolumeHighIcon,
+  VolumeMute02Icon,
 } from "@hugeicons/core-free-icons";
 import { browseExperts, type BrowseExpert, type Topic } from "../browseExperts";
 import { fontBold, fontFor, fontHeading, fontMedium, fontRegular, fontSemi } from "../fonts";
@@ -189,28 +192,74 @@ function Actions({ e, onBook, onProfile, wide = false }: { e: BrowseExpert; onBo
 
 /* ---------- Expert card (grid) ---------- */
 
+const WARM_UP = 1200; // ms of hover before the intro starts
+
 // Futuristic card: the photo or intro video fills the card. A slim glass panel holds the details,
 // and on hover HUD corner brackets, a scan line and a neon ring light up while the intro plays.
 function ExpertCard({ e, saved, onSave, onBook, onProfile }: CardProps) {
   const price = priceLabel(e);
   const topic = topicLabel(e.topic);
-  const [hover, setHover] = useState(false);
+  // Hover has three steps: idle, a short wind-up while a ring fills around the play button
+  // (the video loads meanwhile), then the intro plays. Leaving the card resets everything.
+  const [phase, setPhase] = useState<"idle" | "warm" | "play">("idle");
+  const [progress, setProgress] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const timer = useRef(0);
+  const hover = phase !== "idle";
+  const playing = phase === "play";
+  const enter = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setPhase("warm");
+    setPhase("warm");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPhase("play"), WARM_UP);
+  };
+  const leave = () => {
+    window.clearTimeout(timer.current);
+    setPhase("idle");
+    setMuted(true);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const corner = "pointer-events-none absolute size-5 border-emerald-300 opacity-0 transition duration-300 group-hover:opacity-100";
   return (
     <article
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      className="group relative aspect-3/4 overflow-hidden rounded-3xl bg-slate-950 shadow-card ring-1 ring-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-neon hover:ring-emerald-400/70 motion-reduce:transition-none"
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      className="group relative aspect-3/5 overflow-hidden rounded-3xl bg-slate-950 shadow-card ring-1 ring-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-neon hover:ring-emerald-400/70 motion-reduce:transition-none"
     >
       <button type="button" onClick={onProfile} aria-label={`Watch ${e.name}'s intro`} className="absolute inset-0 block">
         <Media e={e} />
-        <HoverVideo src={introVideo(e.id)} active={hover} />
-        <span aria-hidden="true" className="hud-grid absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100" />
+        <HoverVideo src={introVideo(e.id)} active={playing} warm={hover} muted={muted} onProgress={setProgress} />
+        <span aria-hidden="true" className={`hud-grid absolute inset-0 transition duration-500 ${phase === "warm" ? "opacity-100" : "opacity-0"}`} />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-slate-950 via-slate-950/70 to-transparent" />
-        {hover && <span aria-hidden="true" className="scan-line absolute inset-x-0 h-px bg-emerald-300/80 shadow-neon" />}
-        <span className="absolute left-1/2 top-2/5 flex size-14 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-white/10 text-white opacity-0 ring-1 ring-white/40 backdrop-blur-md transition duration-300 group-hover:scale-100 group-hover:opacity-100">
-          <HugeiconsIcon icon={PlayIcon} size={20} />
+        {phase === "warm" && <span aria-hidden="true" className="scan-line absolute inset-x-0 h-px bg-emerald-300/80 shadow-neon" />}
+
+        {/* Wind-up: a ring fills around the play button, then the button hands over to the video */}
+        <span
+          className={`absolute left-1/2 top-2/5 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/30 backdrop-blur-md transition duration-500 ${
+            phase === "warm" ? "scale-100 opacity-100" : playing ? "scale-150 opacity-0" : "scale-90 opacity-0"
+          }`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 64 64" className="absolute inset-0 size-full -rotate-90">
+            {phase === "warm" && (
+              <motion.circle cx="32" cy="32" r="30" fill="none" strokeWidth="2.5" strokeLinecap="round" className="stroke-emerald-300" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: WARM_UP / 1000, ease: "linear" }} />
+            )}
+          </svg>
+          <HugeiconsIcon icon={PlayIcon} size={22} />
         </span>
+      </button>
+
+      {/* While the intro plays: a thin progress line along the top and a sound switch */}
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-white/15 transition-opacity ${playing ? "opacity-100" : "opacity-0"}`}>
+        <span className="block h-full bg-emerald-300 shadow-neon" style={{ width: `${progress * 100}%` }} />
+      </span>
+      <button
+        type="button"
+        onClick={() => setMuted((m) => !m)}
+        aria-label={muted ? "Turn sound on" : "Turn sound off"}
+        tabIndex={playing ? 0 : -1}
+        className={`absolute right-4 top-14 flex size-8 items-center justify-center rounded-full bg-slate-950/50 text-white ring-1 ring-white/20 backdrop-blur-md transition duration-300 hover:bg-slate-950/70 ${playing ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      >
+        <HugeiconsIcon icon={muted ? VolumeMute02Icon : VolumeHighIcon} size={15} />
       </button>
 
       {/* HUD corners */}
@@ -248,7 +297,9 @@ function ExpertCard({ e, saved, onSave, onBook, onProfile }: CardProps) {
             <button type="button" onClick={onProfile} className={`block max-w-full truncate text-left text-base leading-6 text-white ${fontSemi}`}>
               {e.name}
             </button>
-            <p className={`truncate text-xs text-white/60 ${fontRegular}`}>{e.headline || "Profile coming soon"}</p>
+            <p className={`grid text-xs text-white/60 transition-all duration-500 ${playing ? "grid-rows-collapsed opacity-0" : "grid-rows-expanded opacity-100"} ${fontRegular}`}>
+              <span className="min-h-0 truncate">{e.headline || "Profile coming soon"}</span>
+            </p>
           </div>
           {e.rating ? (
             <span className={`flex shrink-0 items-center gap-1 font-mono text-xs text-white ${fontMedium}`}>

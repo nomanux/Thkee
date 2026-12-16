@@ -8,8 +8,9 @@ const POOL = 6;
 export const introVideo = (key: string) => `/videos/expert-intro-${([...key].reduce((s, c) => s + c.charCodeAt(0), 0) % POOL) + 1}.mp4`;
 export const SAMPLE_LENGTH = "0:08";
 
-/** Muted preview that plays only while `active` (card hover). */
-export function HoverVideo({ src, active }: { src: string; active: boolean }) {
+/** Card preview. Starts loading while `warm` (the hover wind-up), plays only while `active`,
+ *  fades in from a slight zoom, and reports how far it has played. */
+export function HoverVideo({ src, active, warm = active, muted = true, onProgress }: { src: string; active: boolean; warm?: boolean; muted?: boolean; onProgress?: (p: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -18,8 +19,12 @@ export function HoverVideo({ src, active }: { src: string; active: boolean }) {
     else {
       v.pause();
       v.currentTime = 0;
+      onProgress?.(0);
     }
-  }, [active]);
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (ref.current) ref.current.muted = muted;
+  }, [muted]);
   return (
     <video
       ref={ref}
@@ -27,9 +32,10 @@ export function HoverVideo({ src, active }: { src: string; active: boolean }) {
       muted
       loop
       playsInline
-      preload="none"
+      preload={warm || active ? "auto" : "none"}
       aria-hidden="true"
-      className={`absolute inset-0 size-full object-cover transition duration-500 ${active ? "opacity-100" : "opacity-0"}`}
+      onTimeUpdate={(ev) => onProgress?.(ev.currentTarget.currentTime / (ev.currentTarget.duration || 1))}
+      className={`absolute inset-0 size-full object-cover transition duration-700 ease-out ${active ? "scale-100 opacity-100" : "scale-110 opacity-0"}`}
     />
   );
 }
